@@ -1243,7 +1243,6 @@ function renderCableRow(cables) {
   const cableIds = new Set(cables.map((member) => member.id));
   const cableNumbers = cables.map((member) => member.number).join(", ");
   const conduits = state.conduits.filter((conduit) => conduit.cableIds.some((cableId) => cableIds.has(cableId)));
-  const conduitNumbers = [...new Set(conduits.map((conduit) => conduit.number))];
   const routes = cables.map((member) => ({ cable: member, route: cableConduitRoute(member) })).filter(({ route }) => route);
   const lengthChecks = showCableLengthCheck ? cables.map((member) => {
     const assigned = conduits.filter((conduit) => conduit.cableIds.includes(member.id));
@@ -1262,7 +1261,7 @@ function renderCableRow(cables) {
   }).join("");
   const needsRouteReview = routes.some(({ route }) => route.status === "partial");
   const conduitStatus = conduits.length
-    ? `<span class="tag ${needsRouteReview ? "fill-fail" : ""}">${needsRouteReview ? "Check route" : "Assigned"}</span><span class="secondary-cell">${escapeHtml(conduitNumbers.join(", "))}</span>${routeDetails}`
+    ? `<span class="tag ${needsRouteReview ? "fill-fail" : ""}">${needsRouteReview ? "Check route" : "Assigned"}</span>${routeDetails}`
     : `<span class="tag neutral">Unassigned</span>`;
   const isParallelGroup = Boolean(cable.parallelGroupId) && cables.length > 1;
   const actionLabels = isParallelGroup
@@ -1588,7 +1587,7 @@ function renderConduits() {
       }).join("")}</tbody></table></div>${renderPaginationControls("conduits", totalRows)}` : `<div class="empty-state"><div class="empty-icon"><span class="mdi mdi-pipe" aria-hidden="true"></span></div><h3>No conduits yet</h3><p>Create a conduit route, then assign any cables in your cable schedule.</p><button class="button button-primary" data-action="new-conduit"><span class="mdi mdi-plus" aria-hidden="true"></span>Add your first conduit</button></div>`}
     </section>
     ${state.settings.tees.length ? `<section class="content-card settings-section conduit-tee-section">
-      <div class="card-heading section-title-row"><div><h2>Tees <span class="tag neutral">${state.settings.tees.length}</span></h2><p>Tee names update automatically from connected conduit numbers. Routing points do not represent cable splices. Assign each cable to every conduit it uses. The cable schedule shows routes and warnings; cable tray paths require manual verification.</p></div></div>
+      <div class="card-heading section-title-row"><div><h2>Tees <span class="tag neutral">${state.settings.tees.length}</span></h2><p>Tee names update automatically from connected conduit numbers.</p></div></div>
       <div class="settings-list">${sortByName(state.settings.tees).map((tee) => {
         const name = teeDisplayName(tee);
         const connected = connectedTeeConduits(tee);

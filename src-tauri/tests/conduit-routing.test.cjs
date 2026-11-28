@@ -279,6 +279,37 @@ test("parallel cable rows show an individual check for each cable", () => {
   ]), /Minimum met|Too short|Needs review/);
 });
 
+test("cable schedule conduit assignment shows the route without the assigned conduit list", () => {
+  const context = lengthCheckContext();
+  Object.assign(context, {
+    showCableLengthCheck: false,
+    cableType: () => null,
+    cableLocationName: (id) => id,
+    escapeHtml: (value) => String(value),
+  });
+  context.state.conduits = [
+    conduit("p1", "e1", "t1", ["c1"]),
+    conduit("p2", "t1", "e2", ["c1"]),
+  ];
+  const start = source.indexOf("function renderCableRow(cables)");
+  const end = source.indexOf("\n/**", start);
+  assert.ok(start >= 0 && end > start);
+  vm.runInContext(source.slice(start, end), context);
+
+  const row = context.renderCableRow([
+    { id: "c1", number: "C1", fromLocationId: "e1", toLocationId: "e2" },
+  ]);
+  assert.match(row, />Assigned</);
+  assert.match(row, /Route: P1 → P2/);
+  assert.doesNotMatch(row, /Unassigned|Check route|P1, P2/);
+
+  context.state.conduits = [];
+  const unassignedRow = context.renderCableRow([
+    { id: "c1", number: "C1", fromLocationId: "e1", toLocationId: "e2" },
+  ]);
+  assert.match(unassignedRow, />Unassigned</);
+});
+
 test("cable length checks reset on navigation but survive same-page updates", () => {
   const context = {
     activePage: "cables",

@@ -620,7 +620,7 @@ test("example projects match the current project format and import unchanged", (
     const project = JSON.parse(fs.readFileSync(path.join(__dirname, "../../example", name), "utf8"));
     const restored = context.validateBackupData(project);
     assert.deepEqual(JSON.parse(JSON.stringify(restored)), {
-      settings: project.settings,
+      settings: { conduitCableStyles: [], ...project.settings },
       cables: project.cables,
       conduits: project.conduits,
     }, name);

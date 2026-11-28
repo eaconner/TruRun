@@ -1,0 +1,11 @@
+{
+  "name": "Client Example",
+  "columns": [
+    { "field": "conduit_number", "heading": "Conduit" },
+    { "field": "conduit_size" },
+    { "field": "cable_number", "heading": "Cable ID" },
+    { "field": "routing_from", "heading": "From" },
+    { "field": "routing_to", "heading": "To" },
+    { "field": "length", "heading": "Length (ft)" }
+  ]
+}

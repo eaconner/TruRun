@@ -39,6 +39,52 @@ const SCHEDULE_STATUSES = [
   "Issued for Construction",
   "Complete",
 ];
+const CONDUIT_CABLE_COLUMNS = [
+  { field: "conduit_number", heading: "Conduit #" },
+  { field: "conduit_size", heading: "Conduit Size" },
+  { field: "length", heading: "Conduit / Cable Length" },
+  { field: "cable_number", heading: "Cable Number" },
+  { field: "cable_manufacturer", heading: "Cable Manufacturer" },
+  { field: "cable_quantity", heading: "Cable Qty" },
+  { field: "cable_type", heading: "Cable Type" },
+  { field: "routing_from", heading: "Conduit / Cable Routing From" },
+  { field: "routing_to", heading: "Conduit / Cable Routing To" },
+  { field: "purpose", heading: "Purpose" },
+];
+const CONDUIT_CABLE_EXTRA_COLUMNS = [
+  { field: "cable_voltage", heading: "Cable Voltage (V)", value: ({ cable }) => cable?.voltage },
+  { field: "cable_load_amps", heading: "Cable Load (A)", value: ({ cable }) => cable?.loadAmps },
+  { field: "cable_phase", heading: "Cable Phase", value: ({ cable }) => cable?.phase },
+  { field: "cable_rating", heading: "Cable Rating (°C)", value: ({ cable }) => cable?.cableRating },
+  { field: "cable_parallel_sets", heading: "Parallel Sets", value: (row) => row.cable ? row.group.length : null },
+  { field: "cable_parallel_set_index", heading: "Parallel Set Number", value: ({ cable }) => cable ? cable.parallelSetIndex || 1 : null },
+  { field: "cable_spec_size", heading: "Conductor Size", value: ({ cable, type }) => cable ? cableSpecSizeFromType(type) : null },
+  { field: "cable_spec_count", heading: "Conductor / Pair Count", value: ({ type }) => type?.specCount },
+  { field: "cable_spec_construction", heading: "Conductor / Pair", value: ({ type }) => type?.specConstruction },
+  { field: "cable_material", heading: "Cable Material", value: ({ cable, type }) => type && Object.hasOwn(type, "cableMaterial") ? type.cableMaterial : cable?.cableMaterial },
+  { field: "cable_diameter", heading: "Cable Diameter (in)", value: ({ type }) => type?.diameter },
+  { field: "cable_net_weight", heading: "Cable Net Weight (lbs/1000 ft)", value: ({ type }) => type?.netWeight },
+  { field: "cable_manufacturer_name", heading: "Cable Manufacturer Name", value: ({ type }) => type?.manufacturer },
+  { field: "cable_spec_number", heading: "Cable Spec Number", value: ({ type }) => type?.specNumber },
+  { field: "conduit_raceway_type", heading: "Conduit Raceway Type", value: ({ conduit }) => conduit ? racewayTypeLabel(conduit.racewayType) : null },
+  { field: "conduit_internal_area", heading: "Conduit Internal Area (sq in)", value: ({ conduit }) => conduit?.racewayArea },
+  { field: "conduit_fill_condition", heading: "Conduit Fill Condition", value: ({ conduit }) => conduit ? conduit.fillCondition || "standard" : null },
+  { field: "conduit_nipple_length", heading: "Conduit Nipple Length (in)", value: ({ conduit }) => conduit?.nippleLengthInches },
+  { field: "conduit_fill_percent", heading: "Conduit Fill (%)", value: (row) => row.conduit ? reportPercent(row.fill.fillPercent) : null },
+  { field: "conduit_fill_limit_percent", heading: "Conduit Fill Limit (%)", value: (row) => row.conduit ? row.fill.allowedPercent : null },
+  { field: "conduit_fill_status", heading: "Conduit Fill Status", value: (row) => row.conduit ? row.fill.label : null },
+  { field: "conduit_fill_reason", heading: "Conduit Fill Details", value: (row) => row.conduit ? row.fill.reason : null },
+  { field: "cable_ampacity", heading: "Cable Ampacity (A)", value: (row) => row.cable ? row.electrical.cableAmpacityValue : null },
+  { field: "cable_ampacity_overhead", heading: "Ampacity Overhead (A)", value: (row) => row.cable ? row.electrical.ampacityOverhead : null },
+  { field: "cable_voltage_drop_percent", heading: "Voltage Drop (%)", value: (row) => row.cable ? reportPercent(row.electrical.voltageDrop.percent) : null },
+  { field: "cable_voltage_drop_note", heading: "Voltage Drop Details", value: (row) => row.cable ? row.electrical.calculationNotes : null },
+  { field: "project_name", heading: "Project Name", value: ({ settings }) => settings.projectName },
+  { field: "client_name", heading: "Client Name", value: ({ settings }) => settings.clientName },
+  { field: "client_project_number", heading: "Client Project #", value: ({ settings }) => settings.clientProjectNumber },
+  { field: "internal_project_number", heading: "Internal Project #", value: ({ settings }) => settings.internalProjectNumber },
+  { field: "project_revision", heading: "Revision", value: ({ settings }) => settings.revisionNumber },
+  { field: "project_designer", heading: "Designer", value: ({ settings }) => settings.editorName },
+];
 const VERSION_HISTORY = [
   {
     version: "2026.11.00",
@@ -191,6 +237,7 @@ const emptyState = () => ({
     themePreference: "system",
     keepSidebarMinimized: false,
     pageSizes: { cables: 25, conduits: 25, voltageDrop: 25, cableTypes: 25, equipment: 25 },
+    conduitCableStyles: [],
     cableTypes: [],
     locations: [],
     tees: [],
@@ -213,6 +260,41 @@ function validateProjectDisplaySettings(settings) {
   }
 }
 
+function validateConduitCableStyles(styles) {
+  if (!Array.isArray(styles)) throw new Error("Report styles must be a list.");
+  const names = new Set();
+  return styles.map((style) => {
+    if (!style || typeof style !== "object" || Array.isArray(style) ||
+        typeof style.name !== "string" || !style.name.trim() ||
+        !Array.isArray(style.columns) || style.columns.length === 0) {
+      throw new Error("Each report style needs a name and a non-empty columns list.");
+    }
+    const name = style.name.trim();
+    const unknownOption = Object.keys(style).find((key) => !["name", "columns"].includes(key));
+    if (unknownOption) throw new Error(`Report style "${name}" has an unknown option: ${unknownOption}.`);
+    const normalizedName = name.toLocaleLowerCase();
+    if (names.has(normalizedName)) throw new Error(`Duplicate report style name: ${name}.`);
+    names.add(normalizedName);
+    const columns = style.columns.map((column) => {
+      if (!column || typeof column !== "object" || Array.isArray(column) || typeof column.field !== "string") {
+        throw new Error(`Report style "${name}" contains an unknown or invalid field.`);
+      }
+      const unknownColumnOption = Object.keys(column).find((key) => !["field", "heading"].includes(key));
+      if (unknownColumnOption) throw new Error(`Report style "${name}" has an unknown column option: ${unknownColumnOption}.`);
+      if (![...CONDUIT_CABLE_COLUMNS, ...CONDUIT_CABLE_EXTRA_COLUMNS].some((available) => available.field === column.field)) {
+        throw new Error(`Report style "${name}" contains an unknown field: ${column.field}.`);
+      }
+      if (column.heading !== undefined && (typeof column.heading !== "string" || !column.heading.trim())) {
+        throw new Error(`Report style "${name}" contains an invalid column heading.`);
+      }
+      return column.heading === undefined
+        ? { field: column.field }
+        : { field: column.field, heading: column.heading };
+    });
+    return { name, columns };
+  });
+}
+
 /**
  * Loads application state from browser localStorage with error handling.
  * Applies normalization to handle legacy data formats and provides fallback to empty state.
@@ -231,6 +313,9 @@ function loadState() {
   try {
     const parsed = JSON.parse(saved);
     validateProjectDisplaySettings(parsed.settings || {});
+    const conduitCableStyles = validateConduitCableStyles(
+      parsed.settings?.conduitCableStyles === undefined ? [] : parsed.settings.conduitCableStyles,
+    );
     if (parsed.settings) delete parsed.settings.showCableLengthCheck;
     return normalizeCableTypeMaterials(normalizeCableTrayLocations({
       ...emptyState(),
@@ -238,6 +323,7 @@ function loadState() {
       settings: {
         ...emptyState().settings,
         ...parsed.settings,
+        conduitCableStyles,
         scheduleStatus: parsed.settings?.scheduleStatus || "In Progress",
       },
       cables: Array.isArray(parsed.cables) ? parsed.cables : [],
@@ -1760,6 +1846,10 @@ function renderSettings() {
         ${equipmentLocations.length ? renderPaginationControls("equipment", equipmentLocations.length) : ""}
       </section>
       <section class="content-card settings-section">
+        <div class="card-heading section-title-row"><div><h2>Conduit Cable CSV Styles <span class="tag neutral">${settings.conduitCableStyles.length}</span></h2><p>Custom column layouts saved with this project</p></div><button class="button button-secondary" data-action="import-conduit-cable-style"><span class="mdi mdi-plus" aria-hidden="true"></span>Import Style</button></div>
+        <div class="settings-list">${settings.conduitCableStyles.length ? settings.conduitCableStyles.map((style) => `<div class="settings-list-row"><div class="settings-item-main"><strong>${escapeHtml(style.name)}</strong><small>${style.columns.length} ${style.columns.length === 1 ? "column" : "columns"}</small></div><div class="table-actions"><button class="icon-button delete" data-action="delete-conduit-cable-style" data-id="${escapeHtml(style.name)}" aria-label="Delete ${escapeHtml(style.name)} style"><span class="mdi mdi-delete-outline" aria-hidden="true"></span></button></div></div>`).join("") : `<div class="settings-empty">No custom styles yet. Import a JSON style to add it to the Export menu.</div>`}</div>
+      </section>
+      <section class="content-card settings-section">
         <div class="card-heading"><div><h2>Version History</h2><p>Updates and changes made to TruRun</p></div></div>
         <div id="version-history-content">${renderVersionHistory()}</div>
       </section>
@@ -3044,6 +3134,20 @@ function handleAction(action, id, fieldName) {
     return openLocationForm(undefined, returnContext);
   }
   if (action === "new-cable-type") return openCableTypeForm();
+  if (action === "import-conduit-cable-style") return document.querySelector("#style-import-input").click();
+  if (action === "delete-conduit-cable-style") {
+    const styles = state.settings.conduitCableStyles;
+    const style = styles.find((item) => item.name === id);
+    if (!style || !confirm(`Delete the "${style.name}" CSV style from this project?`)) return;
+    state.settings.conduitCableStyles = styles.filter((item) => item !== style);
+    if (!persist()) {
+      state.settings.conduitCableStyles = styles;
+      return;
+    }
+    renderPage();
+    showToast("CSV style deleted.");
+    return;
+  }
   if (action === "edit-cable-type") return openCableTypeForm(id);
   if (action === "new-location") return openLocationForm();
   if (action === "edit-location") return openLocationForm(id);
@@ -3093,6 +3197,11 @@ function handleAction(action, id, fieldName) {
   if (action === "export-cables") exportCsv(projectFileName("csv", "Cable Schedule"), cableExportRows());
   if (action === "export-conduits") exportCsv(projectFileName("csv", "Conduit Schedule"), conduitExportRows());
   if (action === "export-conduit-cable-csv") exportConduitCableCsv();
+  if (action === "export-custom-conduit-cable-csv") {
+    const style = state.settings.conduitCableStyles.find((item) => item.name === id);
+    if (!style) return showToast("The selected CSV style is no longer available.", true);
+    exportConduitCableCsv(style);
+  }
   if (action === "print-conduit-cable") printConduitCableSchedule();
   if (action === "export-bom") exportCsv(projectFileName("csv", "Bill of Materials"), billOfMaterialsExportRows());
   if (action === "export-voltage-drop") exportCsv(projectFileName("csv", "Voltage Drop Report"), voltageDropExportRows());
@@ -3421,25 +3530,38 @@ function billOfMaterialsExportRows() {
   ];
 }
 
+function reportPercent(value) {
+  return Number.isFinite(value) ? Number(value.toFixed(4)) : null;
+}
+
 /**
- * Generates export rows for conduit cable schedule combining both schedules.
- * Creates detailed mixed cable/conduit assignment table for export.
+ * Generates export rows for the conduit cable schedule, including optional custom columns.
+ * @param {Array} extraColumns - Custom-style column definitions
  * @returns {Array} 2D array with headers and mixed schedule rows
  */
-function conduitCableExportRows() {
+function conduitCableExportRows(extraColumns = []) {
   const listedCableIds = new Set();
-  const rows = [[
-    "Conduit #",
-    "Conduit Size",
-    "Conduit / Cable Length",
-    "Cable Number",
-    "Cable Manufacturer",
-    "Cable Qty",
-    "Cable Type",
-    "Conduit / Cable Routing From",
-    "Conduit / Cable Routing To",
-    "Purpose",
-  ]];
+  const electricalByGroup = new Map();
+  const rows = [[...CONDUIT_CABLE_COLUMNS, ...extraColumns].map((column) => column.heading)];
+  const extraValues = (conduit, cable, type) => {
+    let group;
+    let fill;
+    const row = {
+      conduit, cable, type, settings: state.settings,
+      get group() {
+        return group ??= parallelGroupMembers(cable);
+      },
+      get fill() {
+        return fill ??= conduitFillAnalysis(conduit);
+      },
+      get electrical() {
+        const key = this.group[0];
+        if (!electricalByGroup.has(key)) electricalByGroup.set(key, voltageDropRowData(this.group));
+        return electricalByGroup.get(key);
+      },
+    };
+    return extraColumns.map((column) => column.value(row));
+  };
 
   sortByNumber(state.conduits).forEach((conduit, conduitIndex, conduits) => {
     rows.push([
@@ -3453,6 +3575,7 @@ function conduitCableExportRows() {
       locationName(conduit.fromLocationId),
       locationName(conduit.toLocationId),
       "CONDUIT ROUTING",
+      ...extraValues(conduit, null, null),
     ]);
 
     const assignedCables = sortByNumber(conduit.cableIds
@@ -3476,6 +3599,7 @@ function conduitCableExportRows() {
         cableLocationName(cable.fromLocationId),
         cableLocationName(cable.toLocationId),
         cablePurposeDisplay(cable) || null,
+        ...extraValues(null, cable, type),
       ]);
     });
 
@@ -3489,7 +3613,27 @@ function conduitCableExportRows() {
  * Exports the conduit cable schedule to CSV format.
  * Uses formatted conduit cable rows with uppercase text for readability.
  */
-function exportConduitCableCsv() {
+function exportConduitCableCsv(style = null) {
+  if (style) {
+    const availableColumns = [...CONDUIT_CABLE_COLUMNS, ...CONDUIT_CABLE_EXTRA_COLUMNS];
+    if (style.columns.some((column) => !availableColumns.some((available) => available.field === column.field))) {
+      console.error("The CSV style contains an unknown field.", style.name);
+      showToast("The CSV style contains an unknown field.", true);
+      return;
+    }
+    const extraColumns = CONDUIT_CABLE_EXTRA_COLUMNS.filter((available) =>
+      style.columns.some((column) => column.field === available.field));
+    const rows = formattedConduitCableRows(extraColumns);
+    const reportColumns = [...CONDUIT_CABLE_COLUMNS, ...extraColumns];
+    const columns = style.columns.map((column) => {
+      const index = reportColumns.findIndex((available) => available.field === column.field);
+      return { index, heading: column.heading ?? rows[0][index] };
+    });
+    const styledRows = [columns.map((column) => column.heading), ...rows.slice(1).map((row) =>
+      row === null ? null : columns.map((column) => row[column.index]))];
+    exportCsv(projectFileName("csv", `Conduit Cable Schedule - ${style.name}`), styledRows);
+    return;
+  }
   exportCsv(projectFileName("csv", "Conduit Cable Schedule"), formattedConduitCableRows());
 }
 
@@ -3498,8 +3642,8 @@ function exportConduitCableCsv() {
  * Makes cable-related cells uppercase for visual distinction.
  * @returns {Array} 2D array with formatted rows for CSV export
  */
-function formattedConduitCableRows() {
-  return conduitCableExportRows().map((row, rowIndex) =>
+function formattedConduitCableRows(extraColumns = []) {
+  return conduitCableExportRows(extraColumns).map((row, rowIndex) =>
     row === null ? null : row.map((cell, columnIndex) =>
       typeof cell === "string" && !(rowIndex > 0 && columnIndex === 3) ? cell.toUpperCase() : cell));
 }
@@ -3582,6 +3726,7 @@ function validateBackupData(backup) {
   const settings = { ...emptyState().settings, ...backup.settings };
   delete settings.showCableLengthCheck;
   validateProjectDisplaySettings(settings);
+  settings.conduitCableStyles = validateConduitCableStyles(settings.conduitCableStyles);
   settings.scheduleStatus ||= "In progress";
   const textSettings = ["projectName", "clientName", "clientProjectNumber", "internalProjectNumber", "revisionNumber", "editorName", "scheduleStatus", "necEdition", "necJurisdiction"];
   if (!textSettings.every((key) => typeof settings[key] === "string")) {
@@ -3635,6 +3780,33 @@ function validateBackupData(backup) {
     cables: backup.cables,
     conduits: backup.conduits,
   }));
+}
+
+async function importConduitCableStyle(file) {
+  let contents;
+  try {
+    contents = await file.text();
+  } catch (error) {
+    console.error("Could not read the CSV style file.", error);
+    showToast("Could not read the CSV style file.", true);
+    return;
+  }
+  let styles;
+  try {
+    styles = validateConduitCableStyles([...state.settings.conduitCableStyles, JSON.parse(contents.replace(/^\uFEFF/, ""))]);
+  } catch (error) {
+    console.error("The CSV style file is invalid.", error);
+    showToast(error instanceof SyntaxError ? "The CSV style file is not valid JSON." : error.message, true);
+    return;
+  }
+  const previous = state.settings.conduitCableStyles;
+  state.settings.conduitCableStyles = styles;
+  if (!persist()) {
+    state.settings.conduitCableStyles = previous;
+    return;
+  }
+  renderPage();
+  showToast("CSV style imported.");
 }
 
 async function importProjectBackup(file) {
@@ -3986,6 +4158,9 @@ document.addEventListener("input", (event) => {
 
 document.querySelector("#export-trigger").addEventListener("click", () => {
   const menu = document.querySelector("#export-menu");
+  document.querySelector("#custom-conduit-cable-styles").innerHTML = state.settings.conduitCableStyles.map((style) =>
+    `<button data-action="export-custom-conduit-cable-csv" data-id="${escapeHtml(style.name)}">Conduit Cable: ${escapeHtml(style.name)} <span>CSV</span></button>`
+  ).join("");
   menu.hidden = !menu.hidden;
   document.querySelector("#export-trigger").setAttribute("aria-expanded", String(!menu.hidden));
 });
@@ -3995,6 +4170,13 @@ document.querySelector("#backup-import-input").addEventListener("change", async 
   const file = input.files[0];
   input.value = "";
   if (file) await importProjectBackup(file);
+});
+
+document.querySelector("#style-import-input").addEventListener("change", async (event) => {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  input.value = "";
+  if (file) await importConduitCableStyle(file);
 });
 
 document.addEventListener("click", (event) => {

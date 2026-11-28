@@ -979,38 +979,38 @@ function conduitFillAnalysis(conduit) {
   const cableIds = Array.isArray(conduit.cableIds) ? conduit.cableIds : [];
   if (!cableIds.length) return { status: "not-applicable", label: "No cables", reason: "No cables assigned" };
   if (!NEC_EDITIONS.includes(state.settings.necEdition)) {
-    return { status: "needs-data", label: "Needs data", reason: "Select an NEC edition in Settings" };
+    return { status: "needs-data", label: "NEEDS DATA", reason: "Select an NEC edition in Settings" };
   }
-  if (!conduit.size) return { status: "needs-data", label: "Needs data", reason: "Select a conduit trade size" };
+  if (!conduit.size) return { status: "needs-data", label: "NEEDS DATA", reason: "Select a conduit trade size" };
   if (!RACEWAY_TYPES.some((type) => type.value === conduit.racewayType)) {
-    return { status: "needs-data", label: "Needs data", reason: "Select a raceway type" };
+    return { status: "needs-data", label: "NEEDS DATA", reason: "Select a raceway type" };
   }
   const racewayArea = Number(conduit.racewayArea);
   if (!Number.isFinite(racewayArea) || racewayArea <= 0) {
-    return { status: "needs-data", label: "Needs data", reason: "Enter the 100% raceway internal area" };
+    return { status: "needs-data", label: "NEEDS DATA", reason: "Enter the 100% raceway internal area" };
   }
   if (new Set(cableIds).size !== cableIds.length) {
-    return { status: "needs-data", label: "Needs data", reason: "Remove duplicate cable assignments" };
+    return { status: "needs-data", label: "NEEDS DATA", reason: "Remove duplicate cable assignments" };
   }
   if (!CONDUIT_FILL_CONDITIONS.includes(conduit.fillCondition || "standard")) {
-    return { status: "needs-data", label: "Needs data", reason: "Select a supported fill condition" };
+    return { status: "needs-data", label: "NEEDS DATA", reason: "Select a supported fill condition" };
   }
 
   const cables = cableIds.map((id) => state.cables.find((item) => item.id === id));
   if (cables.some((cable) => !cable)) {
-    return { status: "needs-data", label: "Needs data", reason: "An assigned cable is unavailable" };
+    return { status: "needs-data", label: "NEEDS DATA", reason: "An assigned cable is unavailable" };
   }
 
   let cableArea = 0;
   for (const cable of cables) {
     const type = cableType(cable.cableTypeId);
-    if (!type) return { status: "needs-data", label: "Needs data", reason: `Add a cable type for ${cable.number}` };
+    if (!type) return { status: "needs-data", label: "NEEDS DATA", reason: `Add a cable type for ${cable.number}` };
     if (!CABLE_FILL_TYPES.some((fillType) => fillType.value === type.fillClassification)) {
-      return { status: "needs-data", label: "Needs data", reason: `Set the fill type for ${type.specNumber || cable.number}` };
+      return { status: "needs-data", label: "NEEDS DATA", reason: `Set the fill type for ${type.specNumber || cable.number}` };
     }
     const diameter = Number(type.diameter);
     if (!Number.isFinite(diameter) || diameter <= 0) {
-      return { status: "needs-data", label: "Needs data", reason: `Enter a valid outside diameter for ${type.specNumber || cable.number}` };
+      return { status: "needs-data", label: "NEEDS DATA", reason: `Enter a valid outside diameter for ${type.specNumber || cable.number}` };
     }
     cableArea += Math.PI * (diameter / 2) ** 2;
   }
@@ -1019,7 +1019,7 @@ function conduitFillAnalysis(conduit) {
   if (conduit.fillCondition === "nipple") {
     const nippleLength = Number(conduit.nippleLengthInches);
     if (!Number.isFinite(nippleLength) || nippleLength <= 0 || nippleLength > 24) {
-      return { status: "needs-data", label: "Needs data", reason: "Enter a nipple length from 0.1 to 24 inches" };
+      return { status: "needs-data", label: "NEEDS DATA", reason: "Enter a nipple length from 0.1 to 24 inches" };
     }
     allowedPercent = 60;
   } else {
@@ -1227,7 +1227,7 @@ function renderCables() {
     </div>
     <div class="schedule-info"><strong>${cableCount} ${cableCount === 1 ? "cable" : "cables"}</strong><span class="divider"></span><span>${renderLengthSummary(state.cables)}</span><span class="divider"></span><span>${state.settings.cableTypes.length} cable types available</span></div>
     <section class="content-card">
-      ${rows.length ? `<div class="card-heading"><div><h2>All Cables</h2><p>${showCableLengthCheck ? "Length checks compare assigned conduit lengths plus 10 ft for terminations. Cable tray routing requires manual review." : "Click a row action to edit or remove a schedule entry"}</p></div><div class="toolbar"><label class="search-box"><span class="search-icon mdi mdi-magnify" aria-hidden="true"></span><input id="cable-search" type="search" placeholder="Search cables..." aria-label="Search cables" /></label></div></div><div class="table-wrap"><table class="wrapped-headers cable-schedule-table"><thead><tr>${headerCell("Cable<br>Number", "number")}${headerCell("Parallel<br>Sets", "parallelSets")}${headerCell("Mfr. /<br>Spec", "type")}${headerCell("Spec<br>Type", "specType")}${headerCell("Cable<br>Length", "length")}${headerCell("Cable Routing <br>From", "fromLocation")}${headerCell("Cable Routing <br>To", "toLocation")}${headerCell("Purpose", "purpose")}${headerCell("Conduit<br>Assignment", "conduitAssignment")}<th>Actions</th></tr></thead><tbody id="cable-rows">${paginatedRows.map(renderCableRow).join("")}</tbody></table></div>${renderPaginationControls("cables", totalRows)}` : `<div class="empty-state"><div class="empty-icon"><span class="mdi mdi-cable-data" aria-hidden="true"></span></div><h3>No cables yet</h3><p>Create your first cable schedule entry. Cable types and locations are managed in Settings.</p><button class="button button-primary" data-action="new-cable"><span class="mdi mdi-plus" aria-hidden="true"></span>Add your first cable</button></div>`}
+      ${rows.length ? `<div class="card-heading"><div><h2>All Cables</h2><p>Review cables, add and remove entries as needed.</p></div><div class="toolbar"><label class="search-box"><span class="search-icon mdi mdi-magnify" aria-hidden="true"></span><input id="cable-search" type="search" placeholder="Search cables..." aria-label="Search cables" /></label></div></div><div class="table-wrap"><table class="wrapped-headers cable-schedule-table"><thead><tr>${headerCell("Cable<br>Number", "number")}${headerCell("Parallel<br>Sets", "parallelSets")}${headerCell("Mfr. /<br>Spec", "type")}${headerCell("Spec<br>Type", "specType")}${headerCell("Cable<br>Length", "length")}${headerCell("Cable Routing <br>From", "fromLocation")}${headerCell("Cable Routing <br>To", "toLocation")}${headerCell("Purpose", "purpose")}${headerCell("Conduit<br>Assignment", "conduitAssignment")}<th>Actions</th></tr></thead><tbody id="cable-rows">${paginatedRows.map(renderCableRow).join("")}</tbody></table></div>${renderPaginationControls("cables", totalRows)}` : `<div class="empty-state"><div class="empty-icon"><span class="mdi mdi-cable-data" aria-hidden="true"></span></div><h3>No cables yet</h3><p>Create your first cable schedule entry. Cable types and locations are managed in Settings.</p><button class="button button-primary" data-action="new-cable"><span class="mdi mdi-plus" aria-hidden="true"></span>Add your first cable</button></div>`}
     </section>`;
 }
 
@@ -1319,7 +1319,7 @@ function renderVoltageDrop() {
     </div>
     ${totalRows ? `<div class="schedule-info"><strong>${rowsWithErrors} ${rowsWithErrors === 1 ? "row with errors" : "rows with errors"}</strong><span class="divider"></span><strong>${rowsPassing} ${rowsPassing === 1 ? "row passing" : "rows passing"}</strong><span class="divider"></span><span>${maxVoltageDropPercent}% voltage drop limit</span></div>` : ""}
     <section class="content-card">
-      ${rows.length ? `<div class="card-heading"><div><h2>All Cables</h2><p>Cable ampacity uses the selected material and rating; parallel sets show their combined ampacity. Ampacity Overhead is cable ampacity minus load. Multiconductor and pair voltage-drop values are estimates using single-conductor Table 9 impedance; missing inputs show Needs data.</p></div></div><div class="table-wrap"><table class="wrapped-headers voltage-drop-table"><thead><tr>${headerCell("Cable<br>Number", "number")}${headerCell("Spec Type", "specType")}${headerCell("Cable Material", "material")}${headerCell("Voltage", "voltage")}${headerCell("Load<br>(Amps)", "load")}${headerCell("Cable<br>Ampacity", "ampacity")}${headerCell("Ampacity<br>Overhead", "overhead")}${headerCell("Parallel<br>Sets", "parallelSets")}${headerCell("Cable<br>Rating", "rating")}${headerCell("Phase", "phase")}${headerCell("Voltage<br>Drop %", "voltageDrop")}<th>Actions</th></tr></thead><tbody>${paginatedRows.map(renderVoltageDropRow).join("")}</tbody></table></div>${renderPaginationControls("voltageDrop", totalRows)}` : `<div class="empty-state"><div class="empty-icon"><span class="mdi mdi-chart-bar" aria-hidden="true"></span></div><h3>No cables yet</h3><p>Add cables to see their voltage-drop inputs here.</p><button class="button button-primary" data-action="new-cable"><span class="mdi mdi-plus" aria-hidden="true"></span>Add Cable</button></div>`}
+      ${rows.length ? `<div class="card-heading"><div><h2>All Cables</h2><p>Cable ampacity uses the selected material and rating; parallel sets show their combined ampacity. Ampacity Overhead is cable ampacity minus load. Voltage-drop values use NEC Table 9 impedance; missing inputs show 'NEEDS DATA'.</p></div></div><div class="table-wrap"><table class="wrapped-headers voltage-drop-table"><thead><tr>${headerCell("Cable<br>Number", "number")}${headerCell("Spec Type", "specType")}${headerCell("Cable Material", "material")}${headerCell("Voltage", "voltage")}${headerCell("Load<br>(Amps)", "load")}${headerCell("Cable<br>Ampacity", "ampacity")}${headerCell("Ampacity<br>Overhead", "overhead")}${headerCell("Parallel<br>Sets", "parallelSets")}${headerCell("Cable<br>Rating", "rating")}${headerCell("Phase", "phase")}${headerCell("Voltage<br>Drop %", "voltageDrop")}<th>Actions</th></tr></thead><tbody>${paginatedRows.map(renderVoltageDropRow).join("")}</tbody></table></div>${renderPaginationControls("voltageDrop", totalRows)}` : `<div class="empty-state"><div class="empty-icon"><span class="mdi mdi-chart-bar" aria-hidden="true"></span></div><h3>No cables yet</h3><p>Add cables to see their voltage-drop inputs here.</p><button class="button button-primary" data-action="new-cable"><span class="mdi mdi-plus" aria-hidden="true"></span>Add Cable</button></div>`}
     </section>`;
 }
 
@@ -1363,7 +1363,7 @@ function renderVoltageDropRow(cables) {
     <td>${row.parallelSets}</td>
     <td>${escapeHtml(row.rating)}</td>
     <td>${escapeHtml(row.phase)}</td>
-    <td><span class="tag ${row.voltageDrop.percent === null ? "tbd" : row.voltageDropClass}"${row.voltageDropTitle ? ` title="${escapeHtml(row.voltageDropTitle)}"` : ""}>${row.voltageDrop.percent === null ? "Needs data" : `${row.voltageDrop.percent.toFixed(2)}%`}</span></td>
+    <td><span class="tag ${row.voltageDrop.percent === null ? "tbd" : row.voltageDropClass}"${row.voltageDropTitle ? ` title="${escapeHtml(row.voltageDropTitle)}"` : ""}>${row.voltageDrop.percent === null ? "NEEDS DATA" : `${row.voltageDrop.percent.toFixed(2)}%`}</span></td>
     <td><div class="table-actions"><button class="icon-button" data-action="edit-cable" data-id="${row.cable.id}" aria-label="Edit ${escapeHtml(row.cableNumbers)}"><span class="mdi mdi-pencil-outline" aria-hidden="true"></span></button></div></td>
   </tr>`;
 }
@@ -1406,7 +1406,7 @@ function voltageDropRowData(cables) {
     voltageDrop.approximate ? "Estimate: single-conductor Table 9 impedance is used for this cable." : "",
   ].filter(Boolean).join(" ");
   const calculationNotes = [
-    voltageDrop.percent === null ? `Needs data: ${voltageDrop.reason}` : "",
+    voltageDrop.percent === null ? `NEEDS DATA: ${voltageDrop.reason}` : "",
     voltageDrop.approximate ? "Estimate: single-conductor Table 9 impedance is used." : "",
   ].filter(Boolean).join(" ") || "Calculated";
   return {
@@ -1570,7 +1570,7 @@ function renderConduits() {
     </div>
     <div class="schedule-info"><strong>${totalRows} ${totalRows === 1 ? "conduit" : "conduits"}</strong><span class="divider"></span><span>${renderLengthSummary(rows)}</span><span class="divider"></span><span>${state.settings.necEdition ? `${escapeHtml(state.settings.necEdition)} NEC fill basis` : "NEC edition not selected"}</span><span class="divider"></span><span>${state.cables.length} cables available to assign</span></div>
     <section class="content-card">
-      ${rows.length ? `<div class="card-heading"><div><h2>All Conduits</h2><p>Review routing, cable assignments, and fill checks</p></div><div class="toolbar"><label class="search-box"><span class="search-icon mdi mdi-magnify" aria-hidden="true"></span><input id="conduit-search" type="search" placeholder="Search conduits..." aria-label="Search conduits" /></label></div></div><div class="table-wrap"><table class="wrapped-headers conduit-schedule-table"><thead><tr>${headerCell("Conduit<br>number", "number")}${headerCell("Raceway <br>/ Size", "size")}${headerCell("NEC fill", "fill")}${headerCell("Conduit<br>Length", "length")}${headerCell("Conduit Routing <br>From", "fromLocation")}${headerCell("Conduit Routing <br>To", "toLocation")}${headerCell("Assigned<br>cables", "cables")}<th>Actions</th></tr></thead><tbody>${paginatedRows.map((conduit) => {
+      ${rows.length ? `<div class="card-heading"><div><h2>All Conduits</h2><p>Review routing, cable assignments, and fill checks.</p></div><div class="toolbar"><label class="search-box"><span class="search-icon mdi mdi-magnify" aria-hidden="true"></span><input id="conduit-search" type="search" placeholder="Search conduits..." aria-label="Search conduits" /></label></div></div><div class="table-wrap"><table class="wrapped-headers conduit-schedule-table"><thead><tr>${headerCell("Conduit<br>number", "number")}${headerCell("Raceway <br>/ Size", "size")}${headerCell("NEC fill", "fill")}${headerCell("Conduit<br>Length", "length")}${headerCell("Conduit Routing <br>From", "fromLocation")}${headerCell("Conduit Routing <br>To", "toLocation")}${headerCell("Assigned<br>cables", "cables")}<th>Actions</th></tr></thead><tbody>${paginatedRows.map((conduit) => {
         const analysis = conduitFillAnalysis(conduit);
         const sizeClass = analysis.status === "pass" ? "fill-pass" : analysis.status === "fail" ? "fill-fail" : "neutral";
         const sizeTitle = analysis.status === "pass" || analysis.status === "fail"
@@ -3287,7 +3287,7 @@ function renderVoltageDropPrint() {
         <thead><tr>${headers.map((header) => `<th>${(headerLines[header.toLocaleUpperCase()] || [header.toLocaleUpperCase()]).map(escapeHtml).join("<br>")}</th>`).join("")}</tr></thead>
         <tbody>${rows.length ? rows.map((row) => {
           const voltageDrop = row.voltageDrop.percent === null
-            ? "Needs data"
+            ? "NEEDS DATA"
             : `${row.voltageDrop.percent.toFixed(2)}%`;
           return `<tr>
             <td>${escapeHtml(row.cableNumbers || "—")}</td>

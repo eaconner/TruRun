@@ -213,6 +213,16 @@ const VERSION_HISTORY = [
       "Added read-only NEC lookup tables to Settings for ampacity, raceway areas, and voltage drop.",
     ],
   },
+  {
+    version: "2026.11.20",
+    changes: [
+      "Added direct PDF export for desktop reports while retaining browser printing.",
+      "Added project-saved custom Conduit Cable Schedule CSV styles with configurable column order and headings, including cable, conduit, project, and calculated fields.",
+      "Added an example CSV style and a field reference for creating custom styles.",
+      "Unified report headers and improved Bill of Materials table alignment, sizing, and printed borders.",
+      "Simplified cable assignment display, standardized NEEDS DATA messages, and limited the initial version history display to the latest version.",
+    ],
+  },
 ];
 
 // --- Initial project state ---

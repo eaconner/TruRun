@@ -1,6 +1,6 @@
 [package]
 name = "TruRun"
-version = "26.11.19"
+version = "26.11.20"
 edition = "2026"
 
 [build-dependencies]

@@ -168,6 +168,8 @@ const VERSION_HISTORY = [
     ],
   },
 ];
+
+// --- Initial project state ---
 let showAllVersionHistory = false;
 /**
  * Returns a fresh empty state object with default values for a new project.
@@ -328,7 +330,7 @@ systemTheme.addEventListener("change", () => {
 });
 const numberCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
-// Table sorting state
+// --- Table sorting and pagination state ---
 const tableSortState = {
   cables: { column: "number", direction: "asc" },
   conduits: { column: "number", direction: "asc" },
@@ -343,6 +345,7 @@ const paginationState = {
   equipment: { currentPage: 1, pageSize: state.settings.pageSizes?.equipment ?? 25 },
 };
 
+// --- Theme and project persistence ---
 /**
  * Applies the current theme preference to the application.
  * Updates the HTML theme attribute and viewport theme color based on preference and system setting.
@@ -387,6 +390,7 @@ function persist() {
   }
 }
 
+// --- Shared formatting and utility helpers ---
 /** Escapes HTML special characters to prevent injection vulnerabilities when rendering user values. */
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (char) => ({
@@ -468,6 +472,7 @@ function renderLengthTotal(records) {
     : `${formatNumber(knownLength)} ft`;
 }
 
+// --- Table sorting helpers ---
 /**
  * Sorts items by their numeric schedule number using locale-aware collation.
  * Maintains original order for items with undefined numbers.
@@ -683,6 +688,7 @@ function sortVoltageDropRows(groups, column = "number", direction = "asc") {
   return sorted;
 }
 
+// --- Notifications and page navigation ---
 /**
  * Displays a toast notification message to the user.
  * Automatically hides after 3.2 seconds.
@@ -766,6 +772,7 @@ function titleCaseHeading(value) {
   );
 }
 
+// --- Location, route, and conduit fill helpers ---
 function connectedTeeConduits(tee) {
   return sortByNumber(state.conduits.filter((conduit) =>
     conduit.fromLocationId === tee.id || conduit.toLocationId === tee.id));
@@ -1030,6 +1037,7 @@ function conduitFillAnalysis(conduit) {
   };
 }
 
+// --- Dashboard ---
 /**
  * Renders the dashboard overview page.
  * Displays project metrics, details, and recently added cables.
@@ -1076,6 +1084,7 @@ function renderDashboard() {
     </section>`;
 }
 
+// --- Shared page and report helpers ---
 /**
  * Renders a detail item for display in project details section.
  * Escapes HTML for safety when rendering user input.
@@ -1095,6 +1104,7 @@ function scheduleStatus() {
   return state.settings.scheduleStatus || "In progress";
 }
 
+// --- Table pagination ---
 /**
  * Renders pagination controls and page info for a table.
  * @param {string} tableType - Table or settings list key
@@ -1190,6 +1200,7 @@ function getTotalPages(tableType) {
   return Math.ceil(totalRows / parseInt(pagination.pageSize));
 }
 
+// --- Cable Schedule ---
 /**
  * Renders the cable schedule page with table of all cables and parallel sets.
  * @returns {string} HTML string for cable schedule page
@@ -1267,6 +1278,7 @@ function renderCableRow(cables) {
   </tr>`;
 }
 
+// --- Voltage Drop ---
 /**
  * Renders the voltage drop analysis page.
  * Shows cable electrical details with ampacity and voltage drop calculations.
@@ -1532,6 +1544,7 @@ function cableSpecSizeFromType(type) {
   return match ? `${match[1]} ${match[2].toUpperCase()}` : "";
 }
 
+// --- Conduit Schedule ---
 /**
  * Renders the conduit schedule page with table of all conduits.
  * Shows raceway details, NEC fill analysis, and cable assignments.
@@ -1584,6 +1597,7 @@ function renderConduits() {
     </section>` : ""}`;
 }
 
+// --- Bill of Materials ---
 /**
  * Groups cables and conduits by their specifications for bill of materials.
  * Returns organized arrays for rendering material summaries.
@@ -1655,6 +1669,7 @@ function renderBillOfMaterials() {
     </div>`;
 }
 
+// --- Settings ---
 /**
  * Renders the settings page.
  * Manages project info, cable types, equipment locations, appearance, and voltage drop settings.
@@ -1803,6 +1818,7 @@ function options(items, selectedId) {
   return `<option value="">Select…</option>${items.map((item) => `<option value="${escapeHtml(item.id)}" ${item.id === selectedId ? "selected" : ""}>${escapeHtml(item.name)}</option>`).join("")}`;
 }
 
+// --- Shared form and modal helpers ---
 /**
  * Formats cable specification type description from components.
  * Example output: "3/C #12 AWG W/GND 15kV"
@@ -2126,6 +2142,7 @@ function conduitSizeField(selectedSize) {
   return `<div class="field"><label for="modal-size">Conduit size <span class="optional">(optional)</span></label><select id="modal-size" name="size"><option value="">Select size…</option>${sizes.map((size) => `<option value="${escapeHtml(size)}" ${size === selectedSize ? "selected" : ""}>${escapeHtml(size)}</option>`).join("")}</select></div>`;
 }
 
+// --- Cable, conduit, and location forms ---
 function suggestedCablePurpose(voltage, phase, type) {
   let count = Number(type?.specCount);
   let construction = type?.specConstruction;
@@ -2549,6 +2566,7 @@ function makeId() {
   return crypto.randomUUID();
 }
 
+// --- Form submission and validation ---
 /**
  * Main form submission handler for all modal forms.
  * Routes submissions to appropriate handlers based on form type.
@@ -2825,6 +2843,7 @@ function handleSubmit(event) {
   }
 }
 
+// --- Record management ---
 /**
  * Checks if an item with the given value already exists in collection.
  * Case-insensitive comparison for duplicate detection.
@@ -2918,6 +2937,7 @@ function startNewProject() {
   showToast("New project started.");
 }
 
+// --- User actions ---
 /**
  * Main action dispatcher for DOM event handling.
  * Routes user actions (button clicks, form submissions) to appropriate handlers.
@@ -3089,6 +3109,7 @@ function handleAction(action, id, fieldName) {
   if (action === "print-master-report") printMasterReport();
 }
 
+// --- Print-ready reports ---
 /**
  * Renders the conduit cable schedule in print-ready format.
  * Creates a formatted table for printing or saving as PDF.
@@ -3332,6 +3353,7 @@ function printReport(reportType, afterPrint = null) {
   window.print();
 }
 
+// --- CSV export and project backups ---
 /**
  * Generates export rows for cable schedule in CSV format.
  * @returns {Array} 2D array with headers and cable data rows
@@ -3689,6 +3711,7 @@ async function downloadBlob(filename, blob) {
   showToast(`${filename} exported.`);
 }
 
+// --- Navigation, sorting, and action event handlers ---
 document.addEventListener("click", (event) => {
   const externalLink = event.target.closest('a[target="_blank"]');
   if (window.__TAURI__ && externalLink) {
@@ -3763,6 +3786,7 @@ document.addEventListener("click", (event) => {
   }
 });
 
+// --- Sidebar and tooltip controls ---
 const appShell = document.querySelector(".app-shell");
 const sidebarToggle = document.querySelector("#sidebar-toggle");
 const iconTooltip = document.querySelector("#icon-tooltip");
@@ -3823,6 +3847,7 @@ function setSidebarCollapsed(isCollapsed) {
   sidebarToggle.setAttribute("aria-expanded", String(!isCollapsed));
   sidebarToggle.dataset.tooltip = label;
 }
+// --- Application initialization and form event handlers ---
 function applyProjectDisplaySettings() {
   showCableLengthCheck = false;
   applyTheme();

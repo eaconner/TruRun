@@ -1639,6 +1639,7 @@ function renderBillOfMaterials() {
 
   return `
     <div class="bom-page">
+      <div class="bom-print-header">${renderReportPrintHeader("Bill of Materials")}</div>
       <div class="page-heading">
         <div><h1>Bill of Materials</h1><p>Material totals summarized from the cable and conduit schedules for purchasing and field coordination.</p></div>
       </div>
@@ -3112,6 +3113,26 @@ function handleAction(action, id, fieldName) {
 }
 
 // --- Print-ready reports ---
+function renderReportPrintHeader(title, additionalDetails = "") {
+  const settings = state.settings;
+  return `
+    <header class="conduit-cable-print-header">
+      <div class="conduit-cable-print-title">
+        <div><h1>${escapeHtml(title)}</h1></div>
+        <span>Generated ${escapeHtml(new Date().toLocaleDateString())}</span>
+      </div>
+      <h2>${escapeHtml(titleCaseHeading(projectName()))}</h2>
+      <div class="conduit-cable-print-project-meta">
+        ${detail("Client", settings.clientName)}
+        ${detail("Client Project #", settings.clientProjectNumber)}
+        ${detail("Internal Project #", settings.internalProjectNumber)}
+        ${detail("Revision", settings.revisionNumber)}
+        ${detail("Designer", settings.editorName)}
+        ${additionalDetails}
+      </div>
+    </header>`;
+}
+
 /**
  * Renders the conduit cable schedule in print-ready format.
  * Creates a formatted table for printing or saving as PDF.
@@ -3120,7 +3141,6 @@ function handleAction(action, id, fieldName) {
 function renderConduitCablePrint() {
   const rows = formattedConduitCableRows();
   const [headers, ...scheduleRows] = rows;
-  const settings = state.settings;
   const conduitGroups = [];
   const headerLines = {
     "CONDUIT #": ["CONDUIT", "#"],
@@ -3146,20 +3166,7 @@ function renderConduitCablePrint() {
 
   return `
     <main class="conduit-cable-print">
-      <header class="conduit-cable-print-header">
-        <div class="conduit-cable-print-title">
-          <div><h1>Conduit Cable Schedule</h1></div>
-          <span>Generated ${escapeHtml(new Date().toLocaleDateString())}</span>
-        </div>
-        <h2>${escapeHtml(titleCaseHeading(projectName()))}</h2>
-        <div class="conduit-cable-print-project-meta">
-          ${detail("Client", settings.clientName)}
-          ${detail("Client Project #", settings.clientProjectNumber)}
-          ${detail("Internal Project #", settings.internalProjectNumber)}
-          ${detail("Revision", settings.revisionNumber)}
-          ${detail("Designer", settings.editorName)}
-        </div>
-      </header>
+      ${renderReportPrintHeader("Conduit Cable Schedule")}
       <table>
         <thead><tr>${headers.map((header) => `<th>${(headerLines[header] || [header]).map(escapeHtml).join("<br>")}</th>`).join("")}</tr></thead>
         ${conduitGroups.map((group, index) => `
@@ -3197,19 +3204,8 @@ function renderMasterReport() {
  */
 function renderBillOfMaterialsPrint() {
   const { usedCableTypes, usedConduitGroups } = billOfMaterialsGroups();
-  const settings = state.settings;
-
   return `
-    <section class="bom-project-card">
-      <div class="bom-project-title"><div><h2>${escapeHtml(titleCaseHeading(projectName()))}</h2><p>Bill of Materials</p></div><span class="bom-generated">Generated ${escapeHtml(new Date().toLocaleDateString())}</span></div>
-      <div class="bom-project-meta">
-        ${detail("Client", settings.clientName)}
-        ${detail("Client Project #", settings.clientProjectNumber)}
-        ${detail("Internal Project #", settings.internalProjectNumber)}
-        ${detail("Revision", settings.revisionNumber)}
-        ${detail("Designer", settings.editorName)}
-      </div>
-    </section>
+    ${renderReportPrintHeader("Bill of Materials")}
     <section class="bom-section">
       <div class="card-heading"><div><h2>Cable Materials</h2><p>Cable types used in this project</p></div></div>
       ${usedCableTypes.length ? `<div class="table-wrap"><table class="wrapped-headers"><thead><tr><th>Spec Type</th><th>Mfr.</th><th>Spec Number</th><th>Total Length (ft)</th></tr></thead><tbody>${usedCableTypes.map(({ type, cables }) => {
@@ -3283,22 +3279,10 @@ function renderVoltageDropPrint() {
   };
   return `
     <main class="conduit-cable-print voltage-drop-print">
-      <header class="conduit-cable-print-header">
-        <div class="conduit-cable-print-title">
-          <div><h1>Voltage Drop Report</h1></div>
-          <span>Generated ${escapeHtml(new Date().toLocaleDateString())}</span>
-        </div>
-        <h2>${escapeHtml(titleCaseHeading(projectName()))}</h2>
-        <div class="conduit-cable-print-project-meta">
-          ${detail("Client", settings.clientName)}
-          ${detail("Client Project #", settings.clientProjectNumber)}
-          ${detail("Internal Project #", settings.internalProjectNumber)}
-          ${detail("Revision", settings.revisionNumber)}
-          ${detail("Designer", settings.editorName)}
+      ${renderReportPrintHeader("Voltage Drop Report", `
           ${detail("Power Factor", settings.powerFactor)}
           ${detail("Max Voltage Drop", `${settings.maxVoltageDropPercent}%`)}
-        </div>
-      </header>
+      `)}
       <table class="voltage-drop-report-table">
         <thead><tr>${headers.map((header) => `<th>${(headerLines[header.toLocaleUpperCase()] || [header.toLocaleUpperCase()]).map(escapeHtml).join("<br>")}</th>`).join("")}</tr></thead>
         <tbody>${rows.length ? rows.map((row) => {

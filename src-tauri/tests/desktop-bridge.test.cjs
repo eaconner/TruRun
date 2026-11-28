@@ -183,3 +183,31 @@ test("web reports continue using the print dialog and afterprint cleanup", async
   assert.equal(result.document.title, "Original");
   assert.equal(cleaned, true);
 });
+
+test("standalone and master BOM reports share the report header without changing the screen header", () => {
+  const context = {
+    state: { settings: { clientName: "Example", clientProjectNumber: "EX-002", internalProjectNumber: "INT-002", revisionNumber: "1", editorName: "Designer" } },
+    billOfMaterialsGroups: () => ({ usedCableTypes: [], usedConduitGroups: [] }),
+    escapeHtml: (value) => String(value),
+    titleCaseHeading: (value) => value,
+    projectName: () => "Conduit Tee",
+    detail: (label, value) => `<label>${label}</label><span>${value}</span>`,
+    renderConduitCablePrint: () => "",
+    renderVoltageDropPrint: () => "",
+  };
+  vm.createContext(context);
+  for (const name of ["renderReportPrintHeader", "renderBillOfMaterials", "renderBillOfMaterialsPrint", "renderMasterReport"]) {
+    const start = source.indexOf(`function ${name}(`);
+    const end = source.indexOf("\n}", start);
+    assert.ok(start >= 0 && end > start, `${name} must be present`);
+    vm.runInContext(source.slice(start, end + 2), context);
+  }
+  const screen = context.renderBillOfMaterials();
+  const master = context.renderMasterReport();
+  const header = context.renderReportPrintHeader("Bill of Materials");
+  assert.ok(screen.includes(`<div class="bom-print-header">${header}</div>`));
+  assert.ok(screen.includes('<section class="content-card bom-project-card">'));
+  assert.ok(master.includes(header));
+  assert.match(header, /<h1>Bill of Materials<\/h1>[\s\S]*Generated [\s\S]*<h2>Conduit Tee<\/h2>/);
+  for (const value of ["Example", "EX-002", "INT-002", "Designer"]) assert.ok(header.includes(value));
+});

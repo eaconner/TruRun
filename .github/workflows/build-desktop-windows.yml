@@ -44,7 +44,7 @@ jobs:
         run: |
           $version = $env:GITHUB_REF_NAME -creplace '^v', ''
           $asset = "trurun-$version-windows-x64-portable.zip"
-          Copy-Item ./src-tauri/target/x86_64-pc-windows-msvc/release/wireframe.exe ./TruRun.exe
+          Copy-Item ./src-tauri/target/x86_64-pc-windows-msvc/release/TruRun.exe ./TruRun.exe
           Compress-Archive -Path ./TruRun.exe -DestinationPath $asset
           $hash = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $asset" | Set-Content -Encoding ascii ([System.IO.Path]::ChangeExtension($asset, ".sha256"))

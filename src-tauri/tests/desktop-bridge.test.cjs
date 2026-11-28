@@ -14,6 +14,10 @@ const clickStart = source.indexOf("  const externalLink =", end);
 const pageStart = source.indexOf("  const pageLink =", clickStart);
 assert.ok(clickStart > end && pageStart > clickStart, "external link handler must be present");
 const linkSource = `(event) => { ${source.slice(clickStart, pageStart)} return false; }`;
+const printStart = source.indexOf("let nativePdfInProgress = false;");
+const printEnd = source.indexOf("// --- CSV export and project backups ---", printStart);
+assert.ok(printStart >= 0 && printEnd > printStart, "printReport must be present");
+const printSource = source.slice(printStart, printEnd);
 
 test("local desktop builds use the latest application version", () => {
   const root = path.join(__dirname, "../..");
@@ -105,4 +109,77 @@ test("web external links keep their normal behavior", () => {
     preventDefault: () => { prevented = true; },
   });
   assert.equal(prevented, false);
+});
+
+function createPrintContext(invoke) {
+  const toasts = [];
+  const errors = [];
+  const shell = { inert: false };
+  const listeners = {};
+  const calls = [];
+  const window = {
+    ...(invoke ? { __TAURI__: { core: { invoke } } } : {}),
+    addEventListener: (name, callback) => { listeners[name] = callback; },
+    print: () => calls.push("print"),
+  };
+  const document = { title: "Original", querySelector: () => shell };
+  const context = {
+    window, document,
+    projectFileName: (extension, type) => `${type}.${extension}`,
+    projectFileBaseName: (type) => type,
+    showToast: (...args) => toasts.push(args),
+    console: { error: (...args) => errors.push(args) },
+  };
+  vm.createContext(context);
+  vm.runInContext(printSource, context);
+  return { context, shell, toasts, errors, listeners, calls, document };
+}
+
+test("desktop reports export PDFs with the expected orientation and cleanup", async () => {
+  for (const [report, landscape] of [["Bill of Materials", false], ["Master Report", true]]) {
+    let finish;
+    const calls = [];
+    const result = createPrintContext((...args) => {
+      calls.push(args);
+      return new Promise((resolve) => { finish = resolve; });
+    });
+    let cleaned = false;
+    const exporting = result.context.printReport(report, () => { cleaned = true; });
+    assert.equal(result.shell.inert, true);
+    assert.equal(calls[0][0], "save_pdf");
+    assert.equal(calls[0][1].filename, `${report}.pdf`);
+    assert.equal(calls[0][1].landscape, landscape);
+    finish(true);
+    await exporting;
+    assert.equal(result.shell.inert, false);
+    assert.equal(cleaned, true);
+    assert.equal(result.toasts[0][0], "PDF exported.");
+  }
+});
+
+test("cancelled and failed PDF exports clean up without reporting success", async () => {
+  for (const failing of [false, true]) {
+    const result = createPrintContext(async () => {
+      if (failing) throw new Error("PDF failed");
+      return false;
+    });
+    let cleaned = false;
+    await result.context.printReport("Master Report", () => { cleaned = true; });
+    assert.equal(result.shell.inert, false);
+    assert.equal(cleaned, true);
+    assert.equal(result.toasts.length, failing ? 1 : 0);
+    assert.equal(result.errors.length, failing ? 1 : 0);
+  }
+});
+
+test("web reports continue using the print dialog and afterprint cleanup", async () => {
+  const result = createPrintContext();
+  let cleaned = false;
+  await result.context.printReport("Master Report", () => { cleaned = true; });
+  assert.deepEqual(result.calls, ["print"]);
+  assert.equal(result.document.title, "Master Report");
+  assert.equal(cleaned, false);
+  result.listeners.afterprint();
+  assert.equal(result.document.title, "Original");
+  assert.equal(cleaned, true);
 });

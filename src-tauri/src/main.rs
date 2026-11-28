@@ -4,6 +4,8 @@ use tauri::{Manager, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
+mod pdf;
+
 #[tauri::command]
 async fn save_export(
     app: tauri::AppHandle,
@@ -38,13 +40,17 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![save_export, open_external])
+        .invoke_handler(tauri::generate_handler![
+            save_export,
+            open_external,
+            pdf::save_pdf
+        ])
         .setup(|app| {
             let config = &app.config().app.windows[0];
             let window = WebviewWindowBuilder::from_config(app, config)?;
             // Reuse the WebView2 profile created by earlier Pake builds.
             #[cfg(target_os = "windows")]
-            let window = window.data_directory(app.path().config_dir()?.join("Wireframe"));
+            let window = window.data_directory(app.path().config_dir()?.join("TruRun"));
             window.build()?;
             Ok(())
         })

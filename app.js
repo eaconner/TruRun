@@ -9,7 +9,7 @@
  */
 
 // Storage and configuration constants
-const STORAGE_KEY = "wireframe-project-v1";
+const STORAGE_KEY = "trurun-project-v1";
 const THEME_PREFERENCES = ["system", "light", "dark"];
 const PAGE_SIZE_OPTIONS = [25, 50, 75, 100, "all"];
 const PAGINATION_TABLES = ["cables", "conduits", "voltageDrop", "cableTypes", "equipment"];
@@ -29,7 +29,7 @@ const CABLE_SPEC_SIZES = [
 ];
 const MAX_PARALLEL_SETS = 6;
 const CONDUIT_FILL_CONDITIONS = ["standard", "nipple"];
-const CABLE_TRAY_LOCATION_ID = "__wireframe_cable_tray__";
+const CABLE_TRAY_LOCATION_ID = "__trurun_cable_tray__";
 const CABLE_TRAY_LOCATION_NAME = "Cable Tray";
 const SCHEDULE_STATUSES = [
   "In Progress",
@@ -2946,6 +2946,9 @@ function startNewProject() {
  * @param {string} fieldName - Target field name (for form updates)
  */
 function handleAction(action, id, fieldName) {
+  if (nativePdfInProgress && ["print-bom", "print-conduit-cable", "print-voltage-drop", "print-master-report"].includes(action)) {
+    return showToast("A PDF export is already in progress.", true);
+  }
   if (action === "new-project") return startNewProject();
   if (action === "close-modal") return closeModal();
   if (action === "show-nec-reference") return openNecReferenceTable(id);
@@ -3342,7 +3345,31 @@ function printVoltageDropReport() {
  * @param {string} reportType - Report type name for document title
  * @param {Function} afterPrint - Callback function after print completes
  */
-function printReport(reportType, afterPrint = null) {
+let nativePdfInProgress = false;
+
+async function printReport(reportType, afterPrint = null) {
+  if (window.__TAURI__) {
+    const appShell = document.querySelector(".app-shell");
+    const wasInert = appShell.inert;
+    nativePdfInProgress = true;
+    appShell.inert = true;
+    try {
+      const filename = projectFileName("pdf", reportType);
+      const saved = await window.__TAURI__.core.invoke("save_pdf", {
+        filename,
+        landscape: reportType !== "Bill of Materials",
+      });
+      if (saved) showToast("PDF exported.");
+    } catch (error) {
+      console.error("Could not export the PDF.", error);
+      showToast("Could not export the PDF.", true);
+    } finally {
+      appShell.inert = wasInert;
+      nativePdfInProgress = false;
+      afterPrint?.();
+    }
+    return;
+  }
   const originalTitle = document.title;
   document.title = projectFileBaseName(reportType);
   window.addEventListener("afterprint", () => {
@@ -3992,6 +4019,12 @@ document.addEventListener("click", (event) => {
     document.querySelector("#export-trigger").setAttribute("aria-expanded", "false");
   }
 });
+
+if (window.__TAURI__) {
+  document.querySelectorAll('#export-menu [data-action^="print-"] span').forEach((label) => {
+    label.textContent = "PDF";
+  });
+}
 
 updateWorkspace();
 renderPage();

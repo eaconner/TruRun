@@ -1758,7 +1758,7 @@ function renderSettings() {
  */
 function renderVersionHistory() {
   const newestFirst = [...VERSION_HISTORY].reverse();
-  const visibleVersions = showAllVersionHistory ? newestFirst : newestFirst.slice(0, 4);
+  const visibleVersions = showAllVersionHistory ? newestFirst : newestFirst.slice(0, 1);
   return `
     <ol class="version-history" id="version-history-list">${visibleVersions.map(({ version, changes }) => `
       <li class="version-entry">
@@ -1766,7 +1766,7 @@ function renderVersionHistory() {
         <ul class="version-changes">${changes.map((change) => `<li>${escapeHtml(change)}</li>`).join("")}</ul>
       </li>`).join("")}
     </ol>
-    ${VERSION_HISTORY.length > 4 ? `<button type="button" class="text-button version-history-toggle" data-action="toggle-version-history" aria-controls="version-history-list" aria-expanded="${showAllVersionHistory}">${showAllVersionHistory ? "Show Less" : "Show More"}</button>` : ""}`;
+    ${VERSION_HISTORY.length > 1 ? `<button type="button" class="text-button version-history-toggle" data-action="toggle-version-history" aria-controls="version-history-list" aria-expanded="${showAllVersionHistory}">${showAllVersionHistory ? "Show Less" : "Show More"}</button>` : ""}`;
 }
 
 /**

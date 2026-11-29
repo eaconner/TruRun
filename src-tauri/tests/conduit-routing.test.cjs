@@ -716,6 +716,59 @@ test("feature showcase exercises routing, fill, voltage drop, length checks, and
   assert.equal(context.state.settings.conduitCableStyles.length, 1);
 });
 
+test("cable materials sort by manufacturer, then naturally by spec number", () => {
+  const context = backupContext();
+  context.numberCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+  const types = [
+    { id: "extended", manufacturer: "Acme Cable", specNumber: "A1" },
+    { id: "ten", manufacturer: "Acme", specNumber: "Z10" },
+    { id: "two", manufacturer: "Acme", specNumber: "Z2" },
+    { id: "other", manufacturer: "Beta", specNumber: "A1" },
+  ];
+  context.cableType = (id) => types.find((type) => type.id === id);
+  context.state = {
+    cables: [...types.map(({ id }) => ({ cableTypeId: id })), { cableTypeId: "missing" }],
+    conduits: [],
+  };
+  const start = source.indexOf("function billOfMaterialsGroups(");
+  const end = source.indexOf("\n/**", start);
+  assert.ok(start >= 0 && end > start);
+  vm.runInContext(source.slice(start, end), context);
+
+  const groups = context.billOfMaterialsGroups().usedCableTypes;
+  assert.deepEqual(Array.from(groups, ({ type }) => type?.id || "missing"), [
+    "missing", "two", "ten", "extended", "other",
+  ]);
+});
+
+test("conduit materials sort by trade size, then raceway type", () => {
+  const context = backupContext();
+  context.numberCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+  context.racewayTypeLabel = (type) => type;
+  context.state = {
+    cables: [],
+    conduits: [
+      ...['4"', '1-1/2"', '3/4"', '3-1/2"', '2"', '1/2"', '3"', '1"', '2-1/2"']
+        .map((size) => ({ size, racewayType: "Steel" })),
+      { size: '1/2"', racewayType: "Aluminum" },
+      { size: "1/2", racewayType: "Zinc" },
+      { size: "Custom", racewayType: "Steel" },
+      { size: "", racewayType: "Steel" },
+    ],
+  };
+  const start = source.indexOf("function billOfMaterialsGroups(");
+  const end = source.indexOf("\n/**", start);
+  assert.ok(start >= 0 && end > start);
+  vm.runInContext(source.slice(start, end), context);
+
+  const groups = context.billOfMaterialsGroups().usedConduitGroups;
+  assert.deepEqual(Array.from(groups, ({ size, racewayType }) => `${size} ${racewayType}`), [
+    '1/2" Aluminum', '1/2" Steel', "1/2 Zinc", '3/4" Steel', '1" Steel',
+    '1-1/2" Steel', '2" Steel', '2-1/2" Steel', '3" Steel', '3-1/2" Steel',
+    '4" Steel', "Custom Steel", "TBD Steel",
+  ]);
+});
+
 test("imports old projects and preserves tees through project backup validation", () => {
   const context = backupContext();
   const project = JSON.parse(fs.readFileSync(path.join(__dirname, "../../examples/INT-002 - Example - Conduit Tee.ccs"), "utf8"));

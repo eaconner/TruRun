@@ -1566,10 +1566,10 @@ function billOfMaterialsGroups() {
     if (!cableGroups.has(key)) cableGroups.set(key, { type: cableType(cable.cableTypeId), cables: [] });
     cableGroups.get(key).cables.push(cable);
   });
-  const usedCableTypes = [...cableGroups.values()].sort((a, b) => numberCollator.compare(
-    `${a.type?.manufacturer || ""} ${a.type?.specNumber || "Unavailable"}`,
-    `${b.type?.manufacturer || ""} ${b.type?.specNumber || "Unavailable"}`,
-  ));
+  const usedCableTypes = [...cableGroups.values()].sort((a, b) =>
+    numberCollator.compare(a.type?.manufacturer || "", b.type?.manufacturer || "") ||
+    numberCollator.compare(a.type?.specNumber || "Unavailable", b.type?.specNumber || "Unavailable"),
+  );
 
   const conduitGroups = new Map();
   state.conduits.forEach((conduit) => {
@@ -1579,9 +1579,17 @@ function billOfMaterialsGroups() {
     if (!conduitGroups.has(key)) conduitGroups.set(key, { racewayType, size, conduits: [] });
     conduitGroups.get(key).conduits.push(conduit);
   });
-  const usedConduitGroups = [...conduitGroups.values()].sort((a, b) =>
-    numberCollator.compare(a.size, b.size) || numberCollator.compare(a.racewayType, b.racewayType),
-  );
+  const sizeOrder = (size) => {
+    const index = CONDUIT_SIZES.findIndex((standardSize) => standardSize.replace(/"/g, "") === size.replace(/"/g, ""));
+    return index === -1 ? CONDUIT_SIZES.length : index;
+  };
+  const usedConduitGroups = [...conduitGroups.values()].sort((a, b) => {
+    const orderA = sizeOrder(a.size);
+    const orderB = sizeOrder(b.size);
+    return orderA - orderB ||
+      (orderA === CONDUIT_SIZES.length ? numberCollator.compare(a.size, b.size) : 0) ||
+      numberCollator.compare(a.racewayType, b.racewayType);
+  });
   return { usedCableTypes, usedConduitGroups };
 }
 

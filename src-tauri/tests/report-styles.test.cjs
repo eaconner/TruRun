@@ -20,7 +20,7 @@ function createContext() {
     THEME_PREFERENCES: ["system", "light", "dark"],
     PAGE_SIZE_OPTIONS: [25, 50, 75, 100, "all"],
     PAGINATION_TABLES: ["cables", "conduits", "voltageDrop", "cableTypes", "equipment"],
-    NEC_EDITIONS: [], CABLE_MATERIALS: [], CABLE_FILL_TYPES: [], CABLE_SPEC_CONSTRUCTIONS: [],
+    NEC_EDITIONS: ["2017", "2020", "2023", "2026"], CABLE_MATERIALS: [], CABLE_FILL_TYPES: [], CABLE_SPEC_CONSTRUCTIONS: [],
     CABLE_SPEC_SIZES: [], RACEWAY_TYPES: [], CONDUIT_FILL_CONDITIONS: [],
     CABLE_TRAY_LOCATION_ID: "tray",
     normalizeCableTrayLocations: (project) => project,

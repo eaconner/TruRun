@@ -100,7 +100,7 @@ const emptyState = () => ({
     revisionNumber: "",
     editorName: "",
     scheduleStatus: "In Progress",
-    necEdition: "",
+    necEdition: "2023",
     necJurisdiction: "",
     powerFactor: 0.9,
     maxVoltageDropPercent: 3,
@@ -194,6 +194,8 @@ function loadState() {
         ...emptyState().settings,
         ...parsed.settings,
         conduitCableStyles,
+        necEdition: parsed.settings?.necEdition == null || parsed.settings.necEdition === ""
+          ? emptyState().settings.necEdition : parsed.settings.necEdition,
         scheduleStatus: parsed.settings?.scheduleStatus || "In Progress",
       },
       cables: Array.isArray(parsed.cables) ? parsed.cables : [],
@@ -1664,13 +1666,12 @@ function renderSettings() {
             <div class="field">
               <label for="setting-necEdition">NEC edition</label>
               <select id="setting-necEdition" name="necEdition">
-                <option value="">Select adopted edition…</option>
                 ${NEC_EDITIONS.map((edition) => `<option value="${edition}" ${settings.necEdition === edition ? "selected" : ""}>${edition} NEC</option>`).join("")}
               </select>
             </div>
             ${settingsField("necJurisdiction", "Jurisdiction / Amendments", settings.necJurisdiction, "e.g. City or project code notes")}
           </div>
-          <p class="section-description">Select the edition adopted by the authority having jurisdiction. Supplied area lookups cover EMT, RMC, and PVC Schedule 40/80 sizes; other combinations need manual dimensions. Local amendments and requirements beyond conduit fill are not evaluated automatically.</p>
+          <p class="section-description">The edition defaults to 2023; select the edition adopted by the authority having jurisdiction. Supplied area lookups cover EMT, RMC, and PVC Schedule 40/80 sizes; other combinations need manual dimensions. Local amendments and requirements beyond conduit fill are not evaluated automatically.</p>
           <div class="form-divider"></div>
           <div class="card-heading settings-inline-heading"><div><h3>NEC Reference Data</h3><p>View the lookup values used by the application</p></div></div>
           <div class="nec-reference-buttons">
@@ -2537,8 +2538,8 @@ function handleSubmit(event) {
     if (selectedScheduleStatus === "custom" && !customScheduleStatus) {
       return showToast("Enter a custom schedule status.", true);
     }
-    const necEdition = String(formData.get("necEdition") || "").trim();
-    if (necEdition && !NEC_EDITIONS.includes(necEdition)) {
+    const necEdition = String(formData.get("necEdition") || "").trim() || emptyState().settings.necEdition;
+    if (!NEC_EDITIONS.includes(necEdition)) {
       return showToast("Choose a supported NEC edition.", true);
     }
     const powerFactor = Number(formData.get("powerFactor"));
@@ -2555,6 +2556,7 @@ function handleSubmit(event) {
     });
     state.settings.powerFactor = powerFactor;
     state.settings.maxVoltageDropPercent = maxVoltageDropPercent;
+    state.settings.necEdition = necEdition;
     state.settings.scheduleStatus = selectedScheduleStatus === "custom"
       ? customScheduleStatus
       : selectedScheduleStatus;
@@ -3588,6 +3590,7 @@ function validateBackupData(backup) {
   }
 
   const settings = { ...emptyState().settings, ...backup.settings };
+  if (settings.necEdition === "") settings.necEdition = emptyState().settings.necEdition;
   delete settings.showCableLengthCheck;
   validateProjectDisplaySettings(settings);
   settings.conduitCableStyles = validateConduitCableStyles(settings.conduitCableStyles);

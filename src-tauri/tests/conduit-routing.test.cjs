@@ -354,7 +354,7 @@ test("project backups preserve display preferences and default them for legacy p
     THEME_PREFERENCES: ["system", "light", "dark"],
     PAGE_SIZE_OPTIONS: [25, 50, 75, 100, "all"],
     PAGINATION_TABLES: ["cables", "conduits", "voltageDrop", "cableTypes", "equipment"],
-    NEC_EDITIONS: [], CABLE_MATERIALS: [], CABLE_FILL_TYPES: [], CABLE_SPEC_CONSTRUCTIONS: [],
+    NEC_EDITIONS: ["2017", "2020", "2023", "2026"], CABLE_MATERIALS: [], CABLE_FILL_TYPES: [], CABLE_SPEC_CONSTRUCTIONS: [],
     CABLE_SPEC_SIZES: [], RACEWAY_TYPES: [], CONDUIT_FILL_CONDITIONS: [],
     CABLE_TRAY_LOCATION_ID: "tray",
     normalizeCableTrayLocations: (project) => project,
@@ -613,6 +613,28 @@ function backupContext() {
   vm.runInContext(source.slice(start, end), context);
   return context;
 }
+
+test("NEC edition defaults for new, saved, and imported projects without replacing a selection", () => {
+  const context = backupContext();
+  const start = source.indexOf("function loadState()");
+  const end = source.indexOf("\n/**", start);
+  assert.ok(start >= 0 && end > start);
+  let saved = null;
+  context.localStorage = { getItem: () => saved };
+  vm.runInContext(source.slice(start, end), context);
+
+  assert.equal(context.loadState().settings.necEdition, "2023");
+  for (const [edition, expected] of [[undefined, "2023"], ["", "2023"], [null, "2023"], ["2020", "2020"]]) {
+    const settings = edition === undefined ? {} : { necEdition: edition };
+    saved = JSON.stringify({ settings, cables: [], conduits: [] });
+    assert.equal(context.loadState().settings.necEdition, expected);
+    if (edition !== null) {
+      assert.equal(context.validateBackupData({ settings, cables: [], conduits: [] }).settings.necEdition, expected);
+    }
+  }
+  assert.throws(() => context.validateBackupData({ settings: { necEdition: null }, cables: [], conduits: [] }), /invalid project settings/);
+  assert.throws(() => context.validateBackupData({ settings: { necEdition: "invalid" }, cables: [], conduits: [] }), /unsupported NEC edition/);
+});
 
 test("example projects match the current project format and import unchanged", () => {
   const context = backupContext();

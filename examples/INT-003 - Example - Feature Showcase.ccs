@@ -64,7 +64,7 @@
     "cableTypes": [
       {
         "id": "type-feeder",
-        "manufacturer": "Example Cable Co.",
+        "manufacturer": "Cable Co.",
         "specNumber": "DEMO-AL-4/0",
         "specType": "1/C #4/0 AWG",
         "specSuffix": "",
@@ -81,7 +81,7 @@
       },
       {
         "id": "type-motor",
-        "manufacturer": "Example Cable Co.",
+        "manufacturer": "Cable Co.",
         "specNumber": "DEMO-CU-8",
         "specType": "3/C #8 AWG W/GND",
         "specSuffix": "",
@@ -98,7 +98,7 @@
       },
       {
         "id": "type-control",
-        "manufacturer": "Example Cable Co.",
+        "manufacturer": "Cable Co.",
         "specNumber": "DEMO-CTL-14",
         "specType": "4/C #14 AWG",
         "specSuffix": "",
@@ -115,7 +115,7 @@
       },
       {
         "id": "type-signal",
-        "manufacturer": "Example Cable Co.",
+        "manufacturer": "Cable Co.",
         "specNumber": "DEMO-INST-18",
         "specType": "1/PR #18 AWG SH",
         "specSuffix": "",
@@ -132,7 +132,7 @@
       },
       {
         "id": "type-lighting",
-        "manufacturer": "Example Cable Co.",
+        "manufacturer": "Cable Co.",
         "specNumber": "DEMO-CU-12",
         "specType": "1/C #12 AWG",
         "specSuffix": "",

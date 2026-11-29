@@ -823,6 +823,9 @@ test("conduit fill CSV and print reports include every conduit and its fill resu
   const printed = context.renderConduitFillPrint();
   assert.match(printed, /<h1>Conduit Fill Report<\/h1>NEC Edition: 2023/);
   assert.match(printed, /<th>CONDUIT<br>NUMBER<\/th><th>RACEWAY<br>\/ SIZE<\/th><th>NEC<br>FILL<\/th>/);
+  assert.match(printed, /<th>CONDUIT<br>LENGTH<br>\(FT\)<\/th>/);
+  assert.match(printed, /1&quot; <span class="secondary-cell">EMT<\/span>/);
+  assert.match(printed, /fill-pass">Pass<\/span> <span class="secondary-cell">19\.2% used · 60% max<\/span>/);
   assert.match(printed, /fill-fail">Fail<\/span>[\s\S]*133\.9% used · 53% max/);
   assert.match(printed, /NEEDS DATA<\/span>[\s\S]*Select a conduit trade size/);
   assert.match(printed, /No cables<\/span>[\s\S]*No cables assigned/);

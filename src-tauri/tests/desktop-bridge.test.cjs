@@ -154,20 +154,25 @@ test("web external links keep their normal behavior", () => {
   assert.equal(prevented, false);
 });
 
-function createPrintContext(invoke) {
+function createPrintContext(invoke, platform = "Win32") {
   const toasts = [];
   const errors = [];
   const shell = { inert: false };
   const listeners = {};
   const calls = [];
+  const classes = new Set();
   const window = {
     ...(invoke ? { __TAURI__: { core: { invoke } } } : {}),
     addEventListener: (name, callback) => { listeners[name] = callback; },
     print: () => calls.push("print"),
   };
-  const document = { title: "Original", querySelector: () => shell };
+  const document = {
+    title: "Original",
+    querySelector: () => shell,
+    documentElement: { classList: { add: (value) => classes.add(value), remove: (value) => classes.delete(value) } },
+  };
   const context = {
-    window, document,
+    window, document, navigator: { platform },
     projectFileName: (extension, type) => `${type}.${extension}`,
     projectFileBaseName: (type) => type,
     showToast: (...args) => toasts.push(args),
@@ -175,7 +180,7 @@ function createPrintContext(invoke) {
   };
   vm.createContext(context);
   vm.runInContext(printSource, context);
-  return { context, shell, toasts, errors, listeners, calls, document };
+  return { context, shell, toasts, errors, listeners, calls, document, classes };
 }
 
 test("desktop reports export PDFs with the expected orientation and cleanup", async () => {
@@ -213,6 +218,23 @@ test("cancelled and failed PDF exports clean up without reporting success", asyn
     assert.equal(result.toasts.length, failing ? 1 : 0);
     assert.equal(result.errors.length, failing ? 1 : 0);
   }
+});
+
+test("macOS PDF scaling applies only during export and is removed on success or failure", async () => {
+  for (const fail of [false, true]) {
+    let finish;
+    const result = createPrintContext(() => new Promise((resolve, reject) => {
+      finish = () => fail ? reject(new Error("PDF failed")) : resolve(true);
+    }), "MacIntel");
+    const exporting = result.context.printReport("Master Report");
+    assert.equal(result.classes.has("macos-pdf-print"), true);
+    finish();
+    await exporting;
+    assert.equal(result.classes.has("macos-pdf-print"), false);
+  }
+  const windows = createPrintContext(async () => true);
+  await windows.context.printReport("Master Report");
+  assert.equal(windows.classes.has("macos-pdf-print"), false);
 });
 
 test("web reports continue using the print dialog and afterprint cleanup", async () => {

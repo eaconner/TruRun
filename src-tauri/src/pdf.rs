@@ -122,7 +122,7 @@ mod macos {
             } else {
                 NSPaperOrientation::Portrait
             });
-            let margin = if landscape { 28.8 } else { 32.4 };
+            let margin = 18.0;
             info.setLeftMargin(margin);
             info.setRightMargin(margin);
             info.setTopMargin(margin);
@@ -201,7 +201,7 @@ fn render_pdf(
             settings
                 .SetPageHeight(11.0)
                 .map_err(|error| error.to_string())?;
-            let margin = if landscape { 0.4 } else { 0.45 };
+            let margin = 0.25;
             settings
                 .SetMarginTop(margin)
                 .map_err(|error| error.to_string())?;

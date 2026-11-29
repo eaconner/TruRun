@@ -40,7 +40,7 @@ const SCHEDULE_STATUSES = [
   "Complete",
 ];
 const CONDUIT_CABLE_COLUMNS = [
-  { field: "conduit_number", heading: "Conduit #" },
+  { field: "conduit_number", heading: "Conduit Number" },
   { field: "conduit_size", heading: "Conduit Size" },
   { field: "length", heading: "Conduit / Cable Length" },
   { field: "cable_number", heading: "Cable Number" },
@@ -3191,9 +3191,9 @@ function renderConduitCablePrint() {
   const [headers, ...scheduleRows] = rows;
   const conduitGroups = [];
   const headerLines = {
-    "CONDUIT #": ["CONDUIT", "#"],
+    "CONDUIT NUMBER": ["CONDUIT", "NUMBER"],
     "CONDUIT SIZE": ["CONDUIT", "SIZE"],
-    "CONDUIT / CABLE LENGTH": ["CONDUIT / CABLE", "LENGTH"],
+    "CONDUIT / CABLE LENGTH": ["CONDUIT", "/ CABLE", "LENGTH"],
     "CABLE NUMBER": ["CABLE", "NUMBER"],
     "CABLE MANUFACTURER": ["CABLE", "MANUFACTURER"],
     "CABLE QTY": ["CABLE", "QTY"],
@@ -3219,7 +3219,7 @@ function renderConduitCablePrint() {
         <thead><tr>${headers.map((header) => `<th>${(headerLines[header] || [header]).map(escapeHtml).join("<br>")}</th>`).join("")}</tr></thead>
         ${conduitGroups.map((group, index) => `
           <tbody class="conduit-cable-group">
-            ${group.map((row) => `<tr class="${row[0] !== null ? "conduit-cable-group-row" : "conduit-cable-entry-row"}">${row.map((cell) => `<td>${escapeHtml(cell ?? "")}</td>`).join("")}</tr>`).join("")}
+            ${group.map((row) => `<tr class="${row[0] !== null ? "conduit-cable-group-row" : "conduit-cable-entry-row"}">${row.map((cell, columnIndex) => `<td>${escapeHtml(columnIndex === 2 && typeof cell === "number" && Number.isFinite(cell) ? `${cell} ft` : cell ?? "")}</td>`).join("")}</tr>`).join("")}
             ${index < conduitGroups.length - 1 ? `<tr class="conduit-cable-spacer"><td colspan="${headers.length}"></td></tr>` : ""}
           </tbody>`).join("")}
       </table>
@@ -3307,7 +3307,7 @@ function printConduitCableSchedule() {
 function renderConduitFillPrint() {
   const rows = conduitFillReportData();
   const headers = [
-    ["CONDUIT", "NUMBER"], ["RACEWAY", "/ SIZE"], ["NEC", "FILL"], ["CONDUIT LENGTH", "(FT)"],
+    ["CONDUIT", "NUMBER"], ["RACEWAY", "/ SIZE"], ["NEC", "FILL"], ["CONDUIT", "LENGTH", "(FT)"],
     ["CONDUIT ROUTING", "FROM"], ["CONDUIT ROUTING", "TO"], ["ASSIGNED", "CABLES"],
   ];
   return `
@@ -3322,8 +3322,8 @@ function renderConduitFillPrint() {
             : analysis.reason;
           return `<tr>
             <td>${escapeHtml(conduit.number)}</td>
-            <td>${escapeHtml(conduit.size || "TBD")}<span class="secondary-cell">${escapeHtml(raceway || "Raceway type not set")}</span></td>
-            <td><span class="tag ${fillClass}">${escapeHtml(analysis.label)}</span><span class="secondary-cell">${escapeHtml(fillDetails)}</span></td>
+            <td>${escapeHtml(conduit.size || "TBD")} <span class="secondary-cell">${escapeHtml(raceway || "Raceway type not set")}</span></td>
+            <td><span class="tag ${fillClass}">${escapeHtml(analysis.label)}</span> <span class="secondary-cell">${escapeHtml(fillDetails)}</span></td>
             <td>${renderScheduledLength(conduit.length)}</td>
             <td>${escapeHtml(locationName(conduit.fromLocationId))}</td>
             <td>${escapeHtml(locationName(conduit.toLocationId))}</td>
@@ -3355,11 +3355,11 @@ function renderVoltageDropPrint() {
   const rows = voltageDropReportData();
   const settings = state.settings;
   const headers = [
-    "Cable #", "Spec Type", "Cable Length", "Cable Material", "Voltage", "Load (Amps)", "Cable Ampacity",
+    "Cable Number", "Spec Type", "Cable Length", "Cable Material", "Voltage", "Load (Amps)", "Cable Ampacity",
     "Ampacity Overhead", "Parallel Sets", "Cable Rating", "Phase", "Voltage Drop %",
   ];
   const headerLines = {
-    "CABLE #": ["CABLE", "#"],
+    "CABLE NUMBER": ["CABLE", "NUMBER"],
     "SPEC TYPE": ["SPEC", "TYPE"],
     "CABLE LENGTH": ["CABLE LENGTH", "(FT)"],
     "CABLE MATERIAL": ["CABLE", "MATERIAL"],
@@ -3430,8 +3430,10 @@ async function printReport(reportType, afterPrint = null) {
   if (window.__TAURI__) {
     const appShell = document.querySelector(".app-shell");
     const wasInert = appShell.inert;
+    const macPdf = navigator.platform.startsWith("Mac");
     nativePdfInProgress = true;
     appShell.inert = true;
+    if (macPdf) document.documentElement.classList.add("macos-pdf-print");
     try {
       const filename = projectFileName("pdf", reportType);
       const saved = await window.__TAURI__.core.invoke("save_pdf", {
@@ -3445,6 +3447,7 @@ async function printReport(reportType, afterPrint = null) {
     } finally {
       appShell.inert = wasInert;
       nativePdfInProgress = false;
+      if (macPdf) document.documentElement.classList.remove("macos-pdf-print");
       afterPrint?.();
     }
     return;

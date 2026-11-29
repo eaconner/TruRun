@@ -105,6 +105,37 @@ test("desktop export format buttons announce PDF instead of print", () => {
   assert.equal(button.label, "Conduit Fill Report PDF");
 });
 
+test("conduit cable print formats only numeric lengths with feet in standalone and master reports", () => {
+  const rows = [
+    ["CONDUIT NUMBER", "CONDUIT SIZE", "CONDUIT / CABLE LENGTH", "CABLE NUMBER"],
+    ["P1", "1\"", 0, null],
+    [null, null, 25.5, "C1"],
+    [null, null, "*", "C2"],
+    null,
+    ["P2", "TBD", "TBD", null],
+  ];
+  const context = {
+    formattedConduitCableRows: () => rows,
+    renderReportPrintHeader: () => "",
+    renderConduitFillPrint: () => "",
+    renderVoltageDropPrint: () => "",
+    renderBillOfMaterialsPrint: () => "",
+    escapeHtml: (value) => String(value),
+  };
+  vm.createContext(context);
+  vm.runInContext(section("function renderConduitCablePrint(", "\n/**"), context);
+  vm.runInContext(section("function renderMasterReport(", "\n/**"), context);
+  for (const html of [context.renderConduitCablePrint(), context.renderMasterReport()]) {
+    assert.match(html, /<th>CONDUIT<br>\/ CABLE<br>LENGTH<\/th>/);
+    assert.match(html, /<td>0 ft<\/td>/);
+    assert.match(html, /<td>25\.5 ft<\/td>/);
+    assert.match(html, /<td>\*<\/td>/);
+    assert.match(html, /<td>TBD<\/td><td><\/td>/);
+  }
+  assert.equal(rows[1][2], 0);
+  assert.equal(rows[2][2], 25.5);
+});
+
 test("example style validates and rejects malformed or duplicate layouts", () => {
   const context = createContext();
   const example = JSON.parse(fs.readFileSync(path.join(root, "examples/styles/client-example.json"), "utf8"));

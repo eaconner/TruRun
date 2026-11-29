@@ -49,18 +49,17 @@
             <div class="export-wrap">
               <button class="button button-secondary export-trigger" id="export-trigger" aria-expanded="false"><span class="mdi mdi-download" aria-hidden="true"></span>Export<span class="mdi mdi-chevron-down chevron" aria-hidden="true"></span></button>
               <div class="export-menu" id="export-menu" hidden>
-                <button data-action="export-cables">Cable Schedule <span>CSV</span></button>
-                <button data-action="export-conduits">Conduit Schedule <span>CSV</span></button>
-                <button data-action="export-conduit-cable-csv">Conduit Cable Schedule <span>CSV</span></button>
-                <div id="custom-conduit-cable-styles"></div>
-                <button data-action="print-conduit-cable">Conduit Cable Schedule <span>PRINT</span></button>
-                <button data-action="export-conduit-fill">Conduit Fill Report <span>CSV</span></button>
-                <button data-action="print-conduit-fill">Conduit Fill Report <span>PRINT</span></button>
-                <button data-action="export-voltage-drop">Voltage Drop Report <span>CSV</span></button>
-                <button data-action="print-voltage-drop">Voltage Drop Report <span>PRINT</span></button>
-                <button data-action="export-bom">Bill of Materials <span>CSV</span></button>
-                <button data-action="print-bom">Bill of Materials <span>PRINT</span></button>
-                <button data-action="print-master-report">Master Report <span>PRINT</span></button>
+                <div class="export-row"><span class="export-name">Cable Schedule</span><div class="export-formats"><button type="button" data-action="export-cables" aria-label="Cable Schedule CSV">CSV</button></div></div>
+                <div class="export-row"><span class="export-name">Conduit Schedule</span><div class="export-formats"><button type="button" data-action="export-conduits" aria-label="Conduit Schedule CSV">CSV</button></div></div>
+                <div class="export-row"><span class="export-name">Conduit Cable Schedule</span><div class="export-formats"><button type="button" data-action="export-conduit-cable-csv" aria-label="Conduit Cable Schedule CSV">CSV</button><button type="button" data-action="print-conduit-cable" aria-label="Conduit Cable Schedule PRINT">PRINT</button></div></div>
+                <div class="export-row"><span class="export-name">Conduit Fill Report</span><div class="export-formats"><button type="button" data-action="export-conduit-fill" aria-label="Conduit Fill Report CSV">CSV</button><button type="button" data-action="print-conduit-fill" aria-label="Conduit Fill Report PRINT">PRINT</button></div></div>
+                <div class="export-row"><span class="export-name">Voltage Drop Report</span><div class="export-formats"><button type="button" data-action="export-voltage-drop" aria-label="Voltage Drop Report CSV">CSV</button><button type="button" data-action="print-voltage-drop" aria-label="Voltage Drop Report PRINT">PRINT</button></div></div>
+                <div class="export-row"><span class="export-name">Bill of Materials</span><div class="export-formats"><button type="button" data-action="export-bom" aria-label="Bill of Materials CSV">CSV</button><button type="button" data-action="print-bom" aria-label="Bill of Materials PRINT">PRINT</button></div></div>
+                <div class="export-row"><span class="export-name">Master Report</span><div class="export-formats"><button type="button" data-action="print-master-report" aria-label="Master Report PRINT">PRINT</button></div></div>
+                <section id="custom-exports" class="custom-exports" aria-label="Custom exports" hidden>
+                  <div class="export-section-heading">Custom Exports</div>
+                  <div id="custom-conduit-cable-styles"></div>
+                </section>
               </div>
               <input id="backup-import-input" type="file" accept=".ccs,.json,application/json" hidden>
               <input id="style-import-input" type="file" accept=".json,application/json" hidden>

@@ -98,11 +98,14 @@ button { cursor: pointer; }
 .export-wrap { position: relative; }
 .chevron { flex: 0 0 12px; margin-left: 2px; color: #929cab; }
 .button .chevron { width: 12px; height: 12px; }
-.export-menu { position: absolute; z-index: 4; top: calc(100% + 8px); right: 0; width: 213px; max-height: calc(100vh - 90px); overflow-y: auto; padding: 5px; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 10px 32px #17202f1a; }
-.export-menu button { display: flex; width: 100%; justify-content: space-between; border: 0; border-radius: 5px; padding: 10px; background: transparent; color: #374254; font-size: 12px; text-align: left; }
+.export-menu { position: absolute; z-index: 4; top: calc(100% + 8px); right: 0; width: max-content; max-height: calc(100vh - 90px); overflow-y: auto; padding: 5px; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 10px 32px #17202f1a; }
+.export-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 8px; padding: 5px; }
+.export-name { min-width: 0; color: var(--ink); font-size: 12px; overflow-wrap: anywhere; }
+.export-formats { display: flex; flex: none; gap: 4px; }
+.export-menu button { min-width: 48px; border: 1px solid var(--line); border-radius: 5px; padding: 6px; background: transparent; color: #374254; font-size: 10px; font-weight: 700; text-align: center; }
 .export-menu button:hover { background: #f5f7fa; }
-.export-menu button span { color: #969fad; font-size: 10px; font-weight: 700; }
-#custom-conduit-cable-styles button { gap: 8px; overflow-wrap: anywhere; }
+.custom-exports { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--line); }
+.export-section-heading { padding: 5px; color: #929cab; font-size: 10px; font-weight: 700; text-transform: uppercase; }
 
 .page-content { margin: 0 auto; padding: 35px 42px 60px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
@@ -480,7 +483,6 @@ tbody tr:hover { background: #fcfcfd; }
 :root[data-theme="dark"] .button-secondary[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
 :root[data-theme="dark"] .button-primary { background: #4268e8; color: #fff; }
 :root[data-theme="dark"] .button-primary:hover { background: #3156d3; }
-:root[data-theme="dark"] .export-menu button span { color: var(--muted); }
 :root[data-theme="dark"] .metric-icon { background: #28395f; color: #a9bbff; }
 :root[data-theme="dark"] .metric-card:nth-child(2) .metric-icon { background: #1e4136; color: #65cba3; }
 :root[data-theme="dark"] .metric-card:nth-child(3) .metric-icon { background: #44371f; color: #e5b35e; }

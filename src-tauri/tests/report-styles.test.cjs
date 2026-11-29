@@ -45,6 +45,66 @@ function createContext() {
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
+test("export menu groups formats and rebuilds a separate custom export list", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const row = html.match(/<div class="export-row"><span class="export-name">Conduit Cable Schedule<\/span>[\s\S]*?<\/div><\/div>/);
+  assert.ok(row);
+  assert.match(row[0], /data-action="export-conduit-cable-csv"/);
+  assert.match(row[0], /data-action="print-conduit-cable"/);
+  assert.ok(html.indexOf('id="custom-exports"') > html.indexOf('data-action="print-master-report"'));
+
+  const menu = { hidden: true };
+  const customSection = { hidden: true };
+  const customList = { innerHTML: "" };
+  const trigger = {
+    addEventListener: (event, callback) => { trigger.click = callback; },
+    setAttribute: (name, value) => { trigger[name] = value; },
+  };
+  const context = {
+    state: { settings: { conduitCableStyles: [{ name: 'Client <A> & "B"' }] } },
+    document: {
+      querySelector: (selector) => ({
+        "#export-menu": menu, "#export-trigger": trigger,
+        "#custom-exports": customSection, "#custom-conduit-cable-styles": customList,
+      })[selector],
+    },
+  };
+  vm.createContext(context);
+  vm.runInContext(section("function escapeHtml(", "\n/**"), context);
+  vm.runInContext(section('document.querySelector("#export-trigger").addEventListener', 'document.querySelector("#backup-import-input")'), context);
+  trigger.click();
+  assert.equal(menu.hidden, false);
+  assert.equal(trigger["aria-expanded"], "true");
+  assert.equal(customSection.hidden, false);
+  assert.match(customList.innerHTML, /data-id="Client &lt;A&gt; &amp; &quot;B&quot;"/);
+  assert.match(customList.innerHTML, /aria-label="Custom Conduit Cable Client &lt;A&gt; &amp; &quot;B&quot; CSV"/);
+  context.state.settings.conduitCableStyles = [];
+  trigger.click();
+  assert.equal(menu.hidden, true);
+  assert.equal(trigger["aria-expanded"], "false");
+  assert.equal(customSection.hidden, true);
+  assert.equal(customList.innerHTML, "");
+});
+
+test("desktop export format buttons announce PDF instead of print", () => {
+  const button = {
+    textContent: "PRINT",
+    label: "Conduit Fill Report PRINT",
+    getAttribute: () => button.label,
+    setAttribute: (name, value) => { button.label = value; },
+  };
+  const context = {
+    window: { __TAURI__: {} },
+    document: { querySelectorAll: () => [button] },
+  };
+  const start = source.lastIndexOf("if (window.__TAURI__) {");
+  const end = source.indexOf("\n\nupdateWorkspace();", start);
+  assert.ok(start >= 0 && end > start);
+  vm.runInNewContext(source.slice(start, end), context);
+  assert.equal(button.textContent, "PDF");
+  assert.equal(button.label, "Conduit Fill Report PDF");
+});
+
 test("example style validates and rejects malformed or duplicate layouts", () => {
   const context = createContext();
   const example = JSON.parse(fs.readFileSync(path.join(root, "examples/styles/client-example.json"), "utf8"));

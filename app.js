@@ -4145,8 +4145,9 @@ document.addEventListener("input", (event) => {
 
 document.querySelector("#export-trigger").addEventListener("click", () => {
   const menu = document.querySelector("#export-menu");
+  document.querySelector("#custom-exports").hidden = !state.settings.conduitCableStyles.length;
   document.querySelector("#custom-conduit-cable-styles").innerHTML = state.settings.conduitCableStyles.map((style) =>
-    `<button data-action="export-custom-conduit-cable-csv" data-id="${escapeHtml(style.name)}">Conduit Cable: ${escapeHtml(style.name)} <span>CSV</span></button>`
+    `<div class="export-row"><span class="export-name">${escapeHtml(style.name)}</span><div class="export-formats"><button type="button" data-action="export-custom-conduit-cable-csv" data-id="${escapeHtml(style.name)}" aria-label="Custom Conduit Cable ${escapeHtml(style.name)} CSV">CSV</button></div></div>`
   ).join("");
   menu.hidden = !menu.hidden;
   document.querySelector("#export-trigger").setAttribute("aria-expanded", String(!menu.hidden));
@@ -4174,8 +4175,9 @@ document.addEventListener("click", (event) => {
 });
 
 if (window.__TAURI__) {
-  document.querySelectorAll('#export-menu [data-action^="print-"] span').forEach((label) => {
-    label.textContent = "PDF";
+  document.querySelectorAll('#export-menu [data-action^="print-"]').forEach((button) => {
+    button.textContent = "PDF";
+    button.setAttribute("aria-label", button.getAttribute("aria-label").replace(/PRINT$/, "PDF"));
   });
 }
 

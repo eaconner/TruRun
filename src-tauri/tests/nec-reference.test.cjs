@@ -62,3 +62,60 @@ test("NEC reference dialogs display every supplied lookup value", () => {
   assert.match(context.modalRoot.innerHTML, /data-action="close-modal"/);
   assert.doesNotMatch(context.modalRoot.innerHTML, /<input|<form/);
 });
+
+function fillContext() {
+  const context = vm.createContext({});
+  vm.runInContext(fs.readFileSync(path.join(root, "data/raceway-data.js"), "utf8"), context);
+  vm.runInContext(source.slice(source.indexOf("const NEC_EDITIONS"), source.indexOf("const CABLE_MATERIALS")), context);
+  const conditions = source.match(/^const CONDUIT_FILL_CONDITIONS = .*;$/m);
+  assert.ok(conditions);
+  vm.runInContext(conditions[0], context);
+  vm.runInContext(source.slice(source.indexOf("function cableType("), source.indexOf("// --- Dashboard ---")), context);
+  return context;
+}
+
+test("conduit fill applies the one, two, three-cable and nipple limits at their boundaries", () => {
+  const context = fillContext();
+  context.state = {
+    settings: { necEdition: "2023", cableTypes: [{ id: "type", fillClassification: "multiconductor", diameter: 0.5 }] },
+    cables: [1, 2, 3].map((id) => ({ id, number: `C${id}`, cableTypeId: "type" })),
+  };
+  const conduit = { size: '1"', racewayType: "emt", cableIds: [], fillCondition: "standard" };
+  const cableArea = Math.PI * 0.25 ** 2;
+  for (const [count, condition, limit] of [[1, "standard", 53], [2, "standard", 31], [3, "standard", 40], [3, "nipple", 60]]) {
+    const example = {
+      ...conduit, cableIds: context.state.cables.slice(0, count).map((cable) => cable.id),
+      fillCondition: condition, nippleLengthInches: 24,
+      racewayArea: count * cableArea / (limit / 100),
+    };
+    const atLimit = context.conduitFillAnalysis(example);
+    assert.equal(atLimit.allowedPercent, limit);
+    assert.ok(Math.abs(atLimit.fillPercent - limit) < 1e-10);
+    assert.equal(atLimit.status, "pass");
+    assert.equal(context.conduitFillAnalysis({ ...example, racewayArea: example.racewayArea * 0.999 }).status, "fail");
+  }
+});
+
+test("conduit fill reports missing or inconsistent inputs instead of passing", () => {
+  const context = fillContext();
+  context.state = {
+    settings: { necEdition: "2023", cableTypes: [{ id: "type", fillClassification: "individual", diameter: 0.25 }] },
+    cables: [{ id: "c1", number: "C1", cableTypeId: "type" }],
+  };
+  const conduit = { size: '1"', racewayType: "emt", racewayArea: 0.864, cableIds: ["c1"] };
+  assert.equal(context.conduitFillAnalysis({ ...conduit, cableIds: [] }).status, "not-applicable");
+  for (const [changes, reason] of [
+    [{ size: "" }, /trade size/],
+    [{ racewayType: "missing" }, /raceway type/],
+    [{ racewayArea: 0 }, /internal area/],
+    [{ cableIds: ["c1", "c1"] }, /duplicate/],
+    [{ cableIds: ["missing"] }, /unavailable/],
+    [{ fillCondition: "nipple", nippleLengthInches: 24.01 }, /nipple length/],
+  ]) {
+    const result = context.conduitFillAnalysis({ ...conduit, ...changes });
+    assert.equal(result.status, "needs-data");
+    assert.match(result.reason, reason);
+  }
+  context.state.settings.cableTypes[0].diameter = 0;
+  assert.match(context.conduitFillAnalysis(conduit).reason, /diameter/);
+});

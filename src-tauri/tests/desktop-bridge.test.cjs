@@ -254,3 +254,57 @@ test("standalone and master BOM reports share the report header without changing
   assert.match(header, /<h1>Bill of Materials<\/h1>[\s\S]*Generated [\s\S]*<h2>Conduit Tee<\/h2>/);
   for (const value of ["Example", "EX-002", "INT-002", "Designer"]) assert.ok(header.includes(value));
 });
+
+test("BOM screen, print, and master reports show grouped totals in material order", () => {
+  const types = [
+    { id: "long", manufacturer: "Acme Cable", specNumber: "A1", specType: "3/C" },
+    { id: "ten", manufacturer: "Acme", specNumber: "Z10", specType: "1/C" },
+    { id: "two", manufacturer: "Acme", specNumber: "Z2", specType: "1/C" },
+  ];
+  const context = {
+    state: {
+      settings: {},
+      cables: [
+        { cableTypeId: "long", length: 10 }, { cableTypeId: "ten", length: 20 },
+        { cableTypeId: "two", length: 30 }, { cableTypeId: "two", length: null },
+      ],
+      conduits: [
+        { size: '4"', racewayType: "Steel", length: 40 },
+        { size: '1/2"', racewayType: "Steel", length: 10 },
+        { size: '1/2"', racewayType: "Steel", length: 20 },
+        { size: '3/4"', racewayType: "Steel", length: 0 },
+      ],
+    },
+    numberCollator: new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }),
+    cableType: (id) => types.find((type) => type.id === id),
+    racewayTypeLabel: (type) => type,
+    escapeHtml: (value) => String(value),
+    titleCaseHeading: (value) => value,
+    projectName: () => "Project",
+    detail: () => "",
+    renderReportPrintHeader: () => "",
+    renderConduitCablePrint: () => "",
+    renderVoltageDropPrint: () => "",
+  };
+  vm.createContext(context);
+  const sizes = source.match(/^const CONDUIT_SIZES = .*;$/m);
+  assert.ok(sizes);
+  vm.runInContext(sizes[0], context);
+  const lengthsStart = source.indexOf("function formatNumber(");
+  const lengthsEnd = source.indexOf("// --- Table sorting helpers ---", lengthsStart);
+  assert.ok(lengthsStart >= 0 && lengthsEnd > lengthsStart);
+  vm.runInContext(source.slice(lengthsStart, lengthsEnd), context);
+  for (const name of ["billOfMaterialsGroups", "renderBillOfMaterials", "renderBillOfMaterialsPrint", "renderMasterReport"]) {
+    const first = source.indexOf(`function ${name}(`);
+    const last = source.indexOf("\n}", first);
+    assert.ok(first >= 0 && last > first);
+    vm.runInContext(source.slice(first, last + 2), context);
+  }
+  for (const html of [context.renderBillOfMaterials(), context.renderBillOfMaterialsPrint(), context.renderMasterReport()]) {
+    const cableRows = html.match(/<h2>Cable Materials<\/h2>[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/);
+    const conduitRows = html.match(/<h2>Conduit Materials<\/h2>[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/);
+    assert.ok(cableRows && conduitRows);
+    assert.match(cableRows[1], /Acme<\/td><td>Z2<\/td><td>30 ft \+ <span class="tag tbd">TBD<\/span>[\s\S]*Acme<\/td><td>Z10<\/td>[\s\S]*Acme Cable<\/td><td>A1<\/td>/);
+    assert.match(conduitRows[1], /1\/2"<\/td><td>Steel<\/td><td>30 ft<\/td>[\s\S]*3\/4"<\/td><td>Steel<\/td><td>0 ft<\/td>[\s\S]*4"<\/td><td>Steel<\/td><td>40 ft<\/td>/);
+  }
+});

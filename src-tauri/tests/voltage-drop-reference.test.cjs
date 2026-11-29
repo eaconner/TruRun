@@ -73,6 +73,14 @@ const examples = [
     // the app's Table 9 value is 0.055 ohm/kft.
     dropVolts: 6.54, dropPercent: 1.42, voltageTolerance: 0.03,
   },
+  {
+    name: "Table 9: 1/0 aluminum resistance in steel",
+    source: "NEC Table 9 (75°C basis)",
+    size: "1/0 AWG", material: "Aluminum", raceway: "emt",
+    voltage: 120, loadAmps: 100, length: 100, phase: "Single", powerFactor: 1,
+    // At unity power factor, 0.20 ohm/kft gives 2 × 100 A × 100 ft × 0.20 / 1,000 = 4 V.
+    dropVolts: 4, dropPercent: 4 / 120 * 100,
+  },
 ];
 
 for (const example of examples) {
@@ -97,6 +105,54 @@ for (const example of examples) {
       `${example.source}: expected ${example.dropVolts} V, got ${dropVolts} V`);
   });
 }
+
+test("parallel sets use the worst assigned raceway and require each cable to be routed", () => {
+  const context = voltageDropContext({
+    size: "3/0 AWG", material: "Copper", raceway: "emt", powerFactor: 0.85,
+  });
+  const cable = { id: "cable", cableTypeId: "type", length: 100, voltage: 480, loadAmps: 200, phase: "Three", cableRating: "75" };
+  const second = { ...cable, id: "second" };
+  const steelDrop = context.calculateCableVoltageDrop([cable]).percent;
+  context.state.conduits = [
+    { racewayType: "pvc-s40", cableIds: ["cable"] },
+    { racewayType: "emt", cableIds: ["second"] },
+  ];
+  const parallel = context.calculateCableVoltageDrop([cable, second]);
+  assert.ok(Math.abs(parallel.percent - steelDrop / 2) < 1e-12);
+  context.state.conduits.pop();
+  const missingRoute = context.calculateCableVoltageDrop([cable, second]);
+  assert.equal(missingRoute.percent, null);
+  assert.match(missingRoute.reason, /Assign each cable/);
+  context.state.conduits.push({ racewayType: "other", cableIds: ["second"] });
+  assert.match(context.calculateCableVoltageDrop([cable, second]).reason, /EMT, RMC, or PVC/);
+});
+
+test("voltage drop accounts for temperature, zero load, and missing inputs", () => {
+  const context = voltageDropContext({
+    size: "1/0 AWG", material: "Aluminum", raceway: "emt", powerFactor: 1,
+  });
+  const cable = { id: "cable", cableTypeId: "type", length: 100, voltage: 120, loadAmps: 100, phase: "Single", cableRating: "75" };
+  for (const rating of [60, 75, 90]) {
+    const result = context.calculateCableVoltageDrop([{ ...cable, cableRating: String(rating) }]);
+    const expected = (4 / 120 * 100) * (228.1 + rating) / (228.1 + 75);
+    assert.ok(Math.abs(result.percent - expected) < 1e-10);
+  }
+  assert.equal(context.calculateCableVoltageDrop([{ ...cable, loadAmps: 0 }]).percent, 0);
+  for (const [changes, reason] of [
+    [{ length: null }, /length/],
+    [{ voltage: 0 }, /voltage/],
+    [{ loadAmps: null }, /load/],
+    [{ phase: "" }, /phase/],
+    [{ cableRating: "" }, /temperature/],
+  ]) {
+    const result = context.calculateCableVoltageDrop([{ ...cable, ...changes }]);
+    assert.equal(result.percent, null);
+    assert.match(result.reason, reason);
+  }
+  context.state.settings.cableTypes[0].specConstruction = "pair";
+  context.state.settings.cableTypes[0].specCount = 2;
+  assert.equal(context.calculateCableVoltageDrop([cable]).approximate, true);
+});
 
 test("voltage drop table displays and sorts scheduled cable lengths", () => {
   const groups = [

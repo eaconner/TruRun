@@ -29,6 +29,49 @@ test("local desktop builds use the latest application version", () => {
   assert.equal(config.version, version);
 });
 
+test("version history loads before the app and is included in the desktop frontend", () => {
+  const root = path.join(__dirname, "../..");
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const scripts = [...html.matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g)].map((match) => match[1]);
+  const historyIndex = scripts.indexOf("data/version-history.js");
+  assert.ok(historyIndex >= 0 && historyIndex < scripts.indexOf("app.js"));
+
+  const copies = [];
+  const preparePath = path.join(root, "src-tauri/prepare.cjs");
+  vm.runInNewContext(fs.readFileSync(preparePath, "utf8"), {
+    __dirname: path.dirname(preparePath),
+    require: (name) => name === "node:fs" ? {
+      readdirSync: fs.readdirSync,
+      mkdirSync() {},
+      copyFileSync: (from, to) => copies.push(path.relative(path.join(root, "src-tauri/dist"), to)),
+    } : require(name),
+  });
+  assert.ok(copies.includes("data/version-history.js"));
+
+  const elements = {};
+  const context = {
+    state: { settings: {}, cables: [], conduits: [] },
+    document: { querySelector: (selector) => elements[selector] ||= {} },
+    escapeHtml: (text) => text,
+    showAllVersionHistory: false,
+  };
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(root, scripts[historyIndex]), "utf8"), context);
+  const history = vm.runInContext("VERSION_HISTORY", context);
+  const workspaceStart = source.indexOf("function updateWorkspace()");
+  const workspaceEnd = source.indexOf("\n/**", workspaceStart);
+  const historyStart = source.indexOf("function renderVersionHistory()");
+  const historyEnd = source.indexOf("\n/**", historyStart);
+  assert.ok(workspaceStart >= 0 && workspaceEnd > workspaceStart && historyStart >= 0 && historyEnd > historyStart);
+  vm.runInContext(source.slice(workspaceStart, workspaceEnd) + source.slice(historyStart, historyEnd), context);
+  context.updateWorkspace();
+  assert.equal(elements["#sidebar-version"].textContent, `v${history.at(-1).version}`);
+  assert.ok(context.renderVersionHistory().includes(`v${history.at(-1).version}`));
+  assert.ok(!context.renderVersionHistory().includes(`v${history[0].version}`));
+  context.showAllVersionHistory = true;
+  assert.ok(context.renderVersionHistory().includes(`v${history[0].version}`));
+});
+
 function createContext(invoke) {
   const toasts = [];
   const errors = [];

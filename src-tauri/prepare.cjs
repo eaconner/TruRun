@@ -10,6 +10,7 @@ const files = [
   "data/raceway-data.js",
   "data/ampacity-data.js",
   "data/voltage-drop-data.js",
+  "data/version-history.js",
   "icons/brand-icon.svg",
   "icons/favicon-32.png",
   "icons/apple-touch-icon.png",

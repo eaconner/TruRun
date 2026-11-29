@@ -35,7 +35,7 @@ function createContext() {
     projectFileName: (extension, type) => `${type}.${extension}`,
   };
   vm.createContext(context);
-  vm.runInContext(section("const CONDUIT_CABLE_COLUMNS", "const VERSION_HISTORY"), context);
+  vm.runInContext(section("const CONDUIT_CABLE_COLUMNS", "// --- Initial project state ---"), context);
   vm.runInContext(section("const emptyState = () =>", "/**\n * Loads application state"), context);
   vm.runInContext(section("function reportPercent(", "/**\n * Exports data rows to CSV"), context);
   vm.runInContext(section("function exportCsv(", "/**\n * Exports the current project state"), context);

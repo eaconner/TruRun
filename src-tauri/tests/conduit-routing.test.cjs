@@ -605,7 +605,7 @@ function backupContext() {
     vm.runInContext(source.slice(sectionStart, sectionEnd), context);
   };
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../../data/raceway-data.js"), "utf8"), context);
-  evaluateSection("const STORAGE_KEY", "const VERSION_HISTORY");
+  evaluateSection("const STORAGE_KEY", "// --- Initial project state ---");
   evaluateSection("const emptyState = () =>", "/**\n * Loads application state");
   evaluateSection("function isCableTrayLocation(location)", "\nlet activePage");
   evaluateSection("function safeHttpUrl(value)", "\n/**");

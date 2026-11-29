@@ -161,4 +161,8 @@ const VERSION_HISTORY = [
       "Added a release script to publish version history notes and build desktop packages.",
     ],
   },
+  {
+    version: "2026.11.23",
+    changes: ["Reworked print and pdf report styles for consistency between web and desktop apps."],
+  },
 ];

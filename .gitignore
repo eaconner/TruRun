@@ -5,3 +5,4 @@ cable-conductor-schedule.code-workspace
 /src-tauri/dist/
 /src-tauri/icons/
 .DS_Store
+.vscode/

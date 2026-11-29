@@ -555,8 +555,8 @@ body.printing-master-report { page: master-report; }
   .printing-bom .page-content { max-width: none; margin: 0; padding: 0; }
   .printing-bom .bom-page .page-heading, .printing-bom .bom-project-card { display: none; }
   .printing-bom .bom-print-header { display: block; font-family: Arial, sans-serif; }
-  .printing-bom .bom-section { margin-bottom: 10px; border-color: #aaa; border-radius: 0; }
-  .printing-bom .bom-section .card-heading { padding: 9px 12px; border-color: #bbb; break-after: avoid; }
+  .printing-bom .bom-section { margin-bottom: 10px; border-radius: 0; }
+  .printing-bom .bom-section .card-heading { padding: 9px 12px; break-after: avoid; }
   .printing-bom .bom-section .card-heading h2 { color: #111; font-size: 10pt; }
   .printing-bom .bom-section .card-heading p { color: #444; font-size: 7pt; }
   .printing-bom .bom-section .table-wrap { overflow: visible; }
@@ -570,8 +570,7 @@ body.printing-master-report { page: master-report; }
   .printing-bom .bom-section .secondary-cell { color: #333; }
   .printing-bom .bom-empty { padding: 10px 12px; color: #333; font-size: 8pt; }
   .printing-bom .bom-note { margin-top: 6px; color: #333; font-size: 7pt; }
-  .printing-bom .bom-section { border-color: #c3d1eb; }
-  .printing-bom .bom-section .card-heading { background: #f1f5fc; border-color: #c3d1eb; }
+  .printing-bom .bom-section .card-heading { background: #f1f5fc; }
   .printing-bom .bom-section .card-heading h2 { color: #20395f; }
   .printing-bom .bom-section th { background: #dce7fa; color: #20395f; text-align: center; vertical-align: bottom; }
   .printing-bom .bom-section tbody tr:nth-child(even) { background: #f6f8fc; }
@@ -589,10 +588,10 @@ body.printing-master-report { page: master-report; }
   .printing-conduit-cable .conduit-cable-print td:nth-child(9) { white-space: nowrap; overflow-wrap: normal; }
   .printing-conduit-cable .conduit-cable-print th { background: #dce7fa; color: #20395f; vertical-align: bottom; }
   .printing-conduit-cable .conduit-cable-print td { vertical-align: middle; }
-  .printing-conduit-cable .conduit-cable-print .conduit-cable-group-row td { border-top: 1.5px solid #c3d1eb; background: #edf2ff; color: #20395f; font-weight: 700; }
+  .printing-conduit-cable .conduit-cable-print .conduit-cable-group-row td { background: #edf2ff; color: #20395f; font-weight: 700; }
   .printing-conduit-cable .conduit-cable-group { break-inside: avoid; page-break-inside: avoid; }
   .printing-conduit-cable .conduit-cable-group tr { break-inside: avoid; page-break-inside: avoid; }
-  .printing-conduit-cable .conduit-cable-print .conduit-cable-spacer td { height: 8pt; padding: 0; border: 0; }
+  .printing-conduit-cable .conduit-cable-print .conduit-cable-spacer td { height: 8pt; padding: 0; }
   body.printing-voltage-drop { min-width: 0; background: #fff; color: #111; font-family: Arial, sans-serif; font-size: 8pt; }
   .printing-voltage-drop .app-shell, .printing-voltage-drop #modal-root { display: none !important; }
   .printing-voltage-drop #print-root { display: block; }
@@ -626,6 +625,7 @@ body.printing-master-report { page: master-report; }
   .printing-voltage-drop .voltage-drop-report-table td:nth-child(12) { width: 7%; }
   .printing-voltage-drop .voltage-drop-report-table tbody tr { break-inside: avoid; page-break-inside: avoid; }
   .printing-voltage-drop .voltage-drop-print-empty { padding: 10pt; text-align: center; }
+  body.printing-master-report { background: #fff; }
   .printing-master-report .app-shell, .printing-master-report #modal-root { display: none !important; }
   .printing-master-report #print-root { display: block; }
   .printing-master-report .master-report { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -643,10 +643,10 @@ body.printing-master-report { page: master-report; }
   .printing-master-report .conduit-cable-print td:nth-child(9) { white-space: nowrap; overflow-wrap: normal; }
   .printing-master-report .conduit-cable-print th { background: #dce7fa; color: #20395f; vertical-align: bottom; }
   .printing-master-report .conduit-cable-print td { vertical-align: middle; }
-  .printing-master-report .conduit-cable-print .conduit-cable-group-row td { border-top: 1.5px solid #c3d1eb; background: #edf2ff; color: #20395f; font-weight: 700; }
+  .printing-master-report .conduit-cable-print .conduit-cable-group-row td { background: #edf2ff; color: #20395f; font-weight: 700; }
   .printing-master-report .conduit-cable-group { break-inside: avoid; page-break-inside: avoid; }
   .printing-master-report .conduit-cable-group tr { break-inside: avoid; page-break-inside: avoid; }
-  .printing-master-report .conduit-cable-print .conduit-cable-spacer td { height: 8pt; padding: 0; border: 0; }
+  .printing-master-report .conduit-cable-print .conduit-cable-spacer td { height: 8pt; padding: 0; }
   .printing-master-report .voltage-drop-print { min-width: 0; background: #fff; color: #111; font-family: Arial, sans-serif; font-size: 8pt; }
   .printing-master-report .voltage-drop-report-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
   .printing-master-report .voltage-drop-report-table th,
@@ -680,9 +680,7 @@ body.printing-master-report { page: master-report; }
   .printing-master-report .voltage-drop-print-empty { padding: 10pt; text-align: center; }
   .printing-master-report .bom-print { min-width: 0; background: #fff; color: #111; font-family: Arial, sans-serif; font-size: 9pt; }
   .printing-master-report .bom-section { margin-bottom: 10px; border-radius: 0; }
-  .printing-master-report .bom-section { border: 1px solid #aaa; }
-  .printing-master-report .bom-section { border-color: #c3d1eb; }
-  .printing-master-report .bom-section .card-heading { padding: 9px 12px; border-color: #bbb; break-after: avoid; background: #f1f5fc; border-bottom: 1px solid #c3d1eb; }
+  .printing-master-report .bom-section .card-heading { padding: 9px 12px; break-after: avoid; background: #f1f5fc; }
   .printing-master-report .bom-section .card-heading h2 { color: #20395f; font-size: 10pt; margin: 0 0 2pt 0; }
   .printing-master-report .bom-section .card-heading p { color: #444; font-size: 7pt; margin: 0; }
   .printing-master-report .bom-section .table-wrap { overflow: visible; }
@@ -696,10 +694,6 @@ body.printing-master-report { page: master-report; }
   .printing-master-report .bom-section .secondary-cell { color: #333; }
   .printing-master-report .bom-empty { padding: 10px 12px; color: #333; font-size: 8pt; }
   .printing-master-report .bom-note { margin-top: 6px; color: #333; font-size: 7pt; }
-  .printing-bom .bom-section table,
-  .printing-conduit-cable .conduit-cable-print table,
-  .printing-voltage-drop .voltage-drop-report-table,
-  .printing-master-report .master-report table { width: calc(100% - 1px); border-right: 1px solid #d7dfed; }
 }
 
 /* Pagination controls */

@@ -256,6 +256,7 @@ tbody tr:hover { background: #fcfcfd; }
 .cable-schedule-table td:nth-child(5),
 .cable-schedule-table th:nth-child(10),
 .cable-schedule-table td:nth-child(10) { text-align: center; }
+.cable-schedule-table td:nth-child(5) .fill-details { margin-inline: auto; }
 .cable-schedule-table .table-actions { justify-content: center; }
 .conduit-schedule-table th,
 .conduit-schedule-table td { text-align: left; }

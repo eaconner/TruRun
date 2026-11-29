@@ -1242,7 +1242,12 @@ function renderCableRow(cables) {
     if (!route && !legacyRoute) return "";
     const prefix = cables.length > 1 ? `Set ${member.parallelSetIndex || index + 1} ` : "";
     const description = !route ? `Route: ${legacyRoute}` : route.status === "complete"
-      ? `Route: ${route.conduits.map((conduit) => conduit.number).join(" → ")}`
+      ? `Route: ${route.conduits.flatMap((conduit, index) => {
+        const previous = route.conduits[index - 1];
+        const throughTee = previous && [conduit.fromLocationId, conduit.toLocationId].some((id) =>
+          isTee(id) && (previous.fromLocationId === id || previous.toLocationId === id));
+        return throughTee ? ["Tee", conduit.number] : [conduit.number];
+      }).join(" → ")}`
       : `Route warning: ${route.message}`;
     return `<span class="secondary-cell">${escapeHtml(prefix + description)}</span>`;
   }).join("");

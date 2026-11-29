@@ -301,8 +301,30 @@ test("cable schedule conduit assignment shows the route without the assigned con
     { id: "c1", number: "C1", fromLocationId: "e1", toLocationId: "e2" },
   ]);
   assert.match(row, />Assigned</);
-  assert.match(row, /Route: P1 → P2/);
+  assert.match(row, /Route: P1 → Tee → P2/);
   assert.doesNotMatch(row, /Unassigned|Check route|P1, P2/);
+
+  context.state.conduits = [
+    conduit("p3", "e2", "t2", ["c1"]),
+    conduit("p2", "t2", "t1", ["c1"]),
+    conduit("p1", "t1", "e1", ["c1"]),
+  ];
+  assert.match(context.renderCableRow([{ id: "c1", number: "C1", fromLocationId: "e1", toLocationId: "e2" }]),
+    /Route: P1 → Tee → P2 → Tee → P3/);
+  assert.match(context.renderCableRow([{ id: "c1", number: "C1", fromLocationId: "e2", toLocationId: "e1" }]),
+    /Route: P3 → Tee → P2 → Tee → P1/);
+
+  context.state.conduits = [
+    conduit("p1", "e1", "t1", ["c1"]),
+    conduit("p2", "t1", "e3", ["c1"]),
+    conduit("p3", "e3", "e2", ["c1"]),
+  ];
+  assert.match(context.renderCableRow([{ id: "c1", number: "C1", fromLocationId: "e1", toLocationId: "e2" }]),
+    /Route: P1 → Tee → P2 → P3/);
+  assert.match(context.renderCableRow([
+    { id: "c1", number: "C1", fromLocationId: "e1", toLocationId: "e2", parallelSetIndex: 1 },
+    { id: "c2", number: "C2", fromLocationId: "e1", toLocationId: "e2", parallelSetIndex: 2 },
+  ]), /Set 1 Route: P1 → Tee → P2 → P3/);
 
   context.state.conduits = [];
   const unassignedRow = context.renderCableRow([

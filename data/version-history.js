@@ -145,4 +145,13 @@ const VERSION_HISTORY = [
       "Refined print/PDF report styling, including the Master Report page background and table borders.",
     ],
   },
+  {
+    version: "2026.11.22",
+    changes: [
+      "Improved Cable Schedule route details to show conduit sequences through tees and distinguish routes for parallel sets.",
+      "Added CSV and print exports for the Conduit Fill Report and included it in the Master Report.",
+      "Reorganized the Export menu and centered the cable length-check details.",
+      "Updated the Feature Showcase example with expanded cable and conduit routing scenarios.",
+    ],
+  },
 ];

@@ -116,6 +116,7 @@ test("adding a tee assigns the next available identifier without interrupting th
   Object.assign(context, {
     document: { createElement: () => ({}) },
     modalRoot: { querySelector: () => form },
+    nativePdfInProgress: false,
     makeId: () => `new-${saves + 1}`,
     persist: () => { saves += 1; return true; },
     renderPage: () => { renders += 1; },
@@ -617,7 +618,7 @@ test("example projects match the current project format and import unchanged", (
   const context = backupContext();
   const defaults = vm.runInContext("emptyState().settings", context);
   for (const name of ["INT-001 - Example - First Test.ccs", "INT-002 - Example - Conduit Tee.ccs"]) {
-    const project = JSON.parse(fs.readFileSync(path.join(__dirname, "../../example", name), "utf8"));
+    const project = JSON.parse(fs.readFileSync(path.join(__dirname, "../../examples", name), "utf8"));
     const restored = context.validateBackupData(project);
     assert.deepEqual(JSON.parse(JSON.stringify(restored)), {
       settings: { conduitCableStyles: [], ...project.settings },
@@ -637,13 +638,13 @@ test("example projects match the current project format and import unchanged", (
 
 test("imports old projects and preserves tees through project backup validation", () => {
   const context = backupContext();
-  const project = JSON.parse(fs.readFileSync(path.join(__dirname, "../../example/INT-002 - Example - Conduit Tee.ccs"), "utf8"));
-  const legacyProject = JSON.parse(fs.readFileSync(path.join(__dirname, "../../example/INT-001 - Example - First Test.ccs"), "utf8"));
+  const project = JSON.parse(fs.readFileSync(path.join(__dirname, "../../examples/INT-002 - Example - Conduit Tee.ccs"), "utf8"));
+  const legacyProject = JSON.parse(fs.readFileSync(path.join(__dirname, "../../examples/INT-001 - Example - First Test.ccs"), "utf8"));
   delete legacyProject.settings.tees;
   assert.equal(context.validateBackupData(legacyProject).settings.tees.length, 0);
   const restored = context.validateBackupData(project);
   assert.equal(restored.settings.tees.length, 2);
   assert.equal(restored.conduits[0].toLocationId, restored.settings.tees[0].id);
-  project.settings.tees.push({ id: "duplicate", name: " tee 1 " });
+  project.settings.tees.push({ id: "duplicate", name: " t0001 " });
   assert.throws(() => context.validateBackupData(project), /duplicate or conflicting tees/);
 });

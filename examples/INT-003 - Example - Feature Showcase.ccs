@@ -1,5 +1,4 @@
 {
-  "formatVersion": 1,
   "settings": {
     "projectName": "DEMO ONLY - Water Treatment Feature Showcase",
     "clientName": "Example Utilities",
@@ -14,157 +13,461 @@
     "maxVoltageDropPercent": 3,
     "themePreference": "system",
     "keepSidebarMinimized": false,
-    "pageSizes": { "cables": 25, "conduits": 25, "voltageDrop": 25, "cableTypes": 25, "equipment": 25 },
+    "pageSizes": {
+      "cables": 25,
+      "conduits": 25,
+      "voltageDrop": 25,
+      "cableTypes": 25,
+      "equipment": 25
+    },
     "conduitCableStyles": [
       {
         "name": "Demo - Field Coordination",
         "columns": [
-          { "field": "conduit_number", "heading": "Conduit" },
-          { "field": "conduit_raceway_type" },
-          { "field": "conduit_size" },
-          { "field": "conduit_fill_status" },
-          { "field": "cable_number" },
-          { "field": "cable_parallel_sets" },
-          { "field": "routing_from" },
-          { "field": "routing_to" },
-          { "field": "length" },
-          { "field": "cable_voltage_drop_percent" },
-          { "field": "cable_voltage_drop_note" }
+          {
+            "field": "conduit_number",
+            "heading": "Conduit"
+          },
+          {
+            "field": "conduit_raceway_type"
+          },
+          {
+            "field": "conduit_size"
+          },
+          {
+            "field": "conduit_fill_status"
+          },
+          {
+            "field": "cable_number"
+          },
+          {
+            "field": "cable_parallel_sets"
+          },
+          {
+            "field": "routing_from"
+          },
+          {
+            "field": "routing_to"
+          },
+          {
+            "field": "length"
+          },
+          {
+            "field": "cable_voltage_drop_percent"
+          },
+          {
+            "field": "cable_voltage_drop_note"
+          }
         ]
       }
     ],
     "cableTypes": [
       {
-        "id": "type-feeder", "manufacturer": "Example Cable Co.", "specNumber": "DEMO-AL-4/0",
-        "specType": "1/C #4/0 AWG", "specSuffix": "", "specCount": 1,
-        "specConstruction": "conductor", "specSize": "4/0 AWG", "specGroundShield": false,
-        "cableMaterial": "Aluminum", "cableAmpacity": null, "fillClassification": "individual",
-        "diameter": 0.66, "netWeight": 420, "url": ""
+        "id": "type-feeder",
+        "manufacturer": "Example Cable Co.",
+        "specNumber": "DEMO-AL-4/0",
+        "specType": "1/C #4/0 AWG",
+        "specSuffix": "",
+        "specCount": 1,
+        "specConstruction": "conductor",
+        "specSize": "4/0 AWG",
+        "specGroundShield": false,
+        "cableMaterial": "Aluminum",
+        "cableAmpacity": null,
+        "fillClassification": "individual",
+        "diameter": 0.66,
+        "netWeight": 420,
+        "url": ""
       },
       {
-        "id": "type-motor", "manufacturer": "Example Cable Co.", "specNumber": "DEMO-CU-8",
-        "specType": "3/C #8 AWG W/GND", "specSuffix": "", "specCount": 3,
-        "specConstruction": "conductor", "specSize": "8 AWG", "specGroundShield": true,
-        "cableMaterial": "Copper", "cableAmpacity": 40, "fillClassification": "multiconductor",
-        "diameter": 0.72, "netWeight": 1250, "url": ""
+        "id": "type-motor",
+        "manufacturer": "Example Cable Co.",
+        "specNumber": "DEMO-CU-8",
+        "specType": "3/C #8 AWG W/GND",
+        "specSuffix": "",
+        "specCount": 3,
+        "specConstruction": "conductor",
+        "specSize": "8 AWG",
+        "specGroundShield": true,
+        "cableMaterial": "Copper",
+        "cableAmpacity": 40,
+        "fillClassification": "multiconductor",
+        "diameter": 0.72,
+        "netWeight": 1250,
+        "url": ""
       },
       {
-        "id": "type-control", "manufacturer": "Example Cable Co.", "specNumber": "DEMO-CTL-14",
-        "specType": "4/C #14 AWG", "specSuffix": "", "specCount": 4,
-        "specConstruction": "conductor", "specSize": "14 AWG", "specGroundShield": false,
-        "cableMaterial": "Copper", "cableAmpacity": null, "fillClassification": "multiconductor",
-        "diameter": 0.46, "netWeight": 480, "url": ""
+        "id": "type-control",
+        "manufacturer": "Example Cable Co.",
+        "specNumber": "DEMO-CTL-14",
+        "specType": "4/C #14 AWG",
+        "specSuffix": "",
+        "specCount": 4,
+        "specConstruction": "conductor",
+        "specSize": "14 AWG",
+        "specGroundShield": false,
+        "cableMaterial": "Copper",
+        "cableAmpacity": null,
+        "fillClassification": "multiconductor",
+        "diameter": 0.46,
+        "netWeight": 480,
+        "url": ""
       },
       {
-        "id": "type-signal", "manufacturer": "Example Cable Co.", "specNumber": "DEMO-INST-18",
-        "specType": "1/PR #18 AWG SH", "specSuffix": "", "specCount": 1,
-        "specConstruction": "pair", "specSize": "18 AWG", "specGroundShield": true,
-        "cableMaterial": "Copper", "cableAmpacity": null, "fillClassification": "multiconductor",
-        "diameter": 0.30, "netWeight": 150, "url": ""
+        "id": "type-signal",
+        "manufacturer": "Example Cable Co.",
+        "specNumber": "DEMO-INST-18",
+        "specType": "1/PR #18 AWG SH",
+        "specSuffix": "",
+        "specCount": 1,
+        "specConstruction": "pair",
+        "specSize": "18 AWG",
+        "specGroundShield": true,
+        "cableMaterial": "Copper",
+        "cableAmpacity": null,
+        "fillClassification": "multiconductor",
+        "diameter": 0.3,
+        "netWeight": 150,
+        "url": ""
       },
       {
-        "id": "type-lighting", "manufacturer": "Example Cable Co.", "specNumber": "DEMO-CU-12",
-        "specType": "1/C #12 AWG", "specSuffix": "", "specCount": 1,
-        "specConstruction": "conductor", "specSize": "12 AWG", "specGroundShield": false,
-        "cableMaterial": "Copper", "cableAmpacity": null, "fillClassification": "individual",
-        "diameter": 0.16, "netWeight": 40, "url": ""
+        "id": "type-lighting",
+        "manufacturer": "Example Cable Co.",
+        "specNumber": "DEMO-CU-12",
+        "specType": "1/C #12 AWG",
+        "specSuffix": "",
+        "specCount": 1,
+        "specConstruction": "conductor",
+        "specSize": "12 AWG",
+        "specGroundShield": false,
+        "cableMaterial": "Copper",
+        "cableAmpacity": null,
+        "fillClassification": "individual",
+        "diameter": 0.16,
+        "netWeight": 40,
+        "url": ""
       }
     ],
     "locations": [
-      { "id": "loc-swgr", "name": "SWGR-1", "description": "Feeder section" },
-      { "id": "loc-mcc", "name": "MCC-1", "description": "Motor control center" },
-      { "id": "loc-pump", "name": "PUMP-1", "description": "Raw water pump" },
-      { "id": "loc-panel", "name": "CP-1", "description": "Control panel" },
-      { "id": "loc-sensor", "name": "FIT-1", "description": "Flow transmitter" },
-      { "id": "loc-lights", "name": "LP-1", "description": "Lighting panel" },
-      { "id": "loc-outlet", "name": "JB-1", "description": "Demonstration junction box" }
+      {
+        "id": "loc-swgr",
+        "name": "SWGR-1",
+        "description": "Feeder section"
+      },
+      {
+        "id": "loc-mcc",
+        "name": "MCC-1",
+        "description": "Motor control center"
+      },
+      {
+        "id": "loc-pump",
+        "name": "PUMP-1",
+        "description": "Raw water pump"
+      },
+      {
+        "id": "loc-panel",
+        "name": "CP-1",
+        "description": "Control panel"
+      },
+      {
+        "id": "loc-sensor",
+        "name": "FIT-1",
+        "description": "Flow transmitter"
+      },
+      {
+        "id": "loc-lights",
+        "name": "LP-1",
+        "description": "Lighting panel"
+      },
+      {
+        "id": "loc-outlet",
+        "name": "JB-1",
+        "description": "Demonstration junction box"
+      }
     ],
-    "tees": [{ "id": "tee-1", "name": "T0001" }]
+    "tees": [
+      {
+        "id": "tee-1",
+        "name": "T0001"
+      }
+    ]
   },
   "cables": [
     {
-      "id": "cable-feeder-1", "number": "P1001", "length": 140, "cableTypeId": "type-feeder",
-      "fromLocationId": "loc-swgr", "toLocationId": "loc-mcc", "purpose": "Demo: parallel feeder",
-      "voltage": "480", "loadAmps": 240, "cableRating": "75", "phase": "Three",
-      "parallelGroupId": "group-feeder", "parallelSetIndex": 1
+      "id": "cable-feeder-1",
+      "number": "P1001",
+      "length": 140,
+      "cableTypeId": "type-feeder",
+      "fromLocationId": "loc-swgr",
+      "toLocationId": "loc-mcc",
+      "purpose": "Demo: parallel feeder",
+      "voltage": "480",
+      "loadAmps": 240,
+      "cableRating": "75",
+      "phase": "Three",
+      "parallelGroupId": "group-feeder",
+      "parallelSetIndex": 1
     },
     {
-      "id": "cable-feeder-2", "number": "P1002", "length": 140, "cableTypeId": "type-feeder",
-      "fromLocationId": "loc-swgr", "toLocationId": "loc-mcc", "purpose": "Demo: parallel feeder",
-      "voltage": "480", "loadAmps": 240, "cableRating": "75", "phase": "Three",
-      "parallelGroupId": "group-feeder", "parallelSetIndex": 2
+      "id": "cable-feeder-2",
+      "number": "P1002",
+      "length": 140,
+      "cableTypeId": "type-feeder",
+      "fromLocationId": "loc-swgr",
+      "toLocationId": "loc-mcc",
+      "purpose": "Demo: parallel feeder",
+      "voltage": "480",
+      "loadAmps": 240,
+      "cableRating": "75",
+      "phase": "Three",
+      "parallelGroupId": "group-feeder",
+      "parallelSetIndex": 2
     },
     {
-      "id": "cable-motor", "number": "P1003", "length": 95, "cableTypeId": "type-motor",
-      "fromLocationId": "loc-mcc", "toLocationId": "loc-pump", "purpose": "Demo: pump motor via tee",
-      "voltage": "480", "loadAmps": 28, "cableRating": "75", "phase": "Three"
+      "id": "cable-motor",
+      "number": "P1003",
+      "length": 95,
+      "cableTypeId": "type-motor",
+      "fromLocationId": "loc-mcc",
+      "toLocationId": "loc-pump",
+      "purpose": "Demo: pump motor via tee",
+      "voltage": "480",
+      "loadAmps": 28,
+      "cableRating": "75",
+      "phase": "Three"
     },
     {
-      "id": "cable-control", "number": "C1001", "length": 90, "cableTypeId": "type-control",
-      "fromLocationId": "loc-mcc", "toLocationId": "loc-panel", "purpose": "Demo: control circuit with voltage-drop warning",
-      "voltage": "120", "loadAmps": 12, "cableRating": "75", "phase": "Single"
+      "id": "cable-control",
+      "number": "C1001",
+      "length": 90,
+      "cableTypeId": "type-control",
+      "fromLocationId": "loc-mcc",
+      "toLocationId": "loc-panel",
+      "purpose": "Demo: control circuit with voltage-drop warning",
+      "voltage": "120",
+      "loadAmps": 12,
+      "cableRating": "75",
+      "phase": "Single"
     },
     {
-      "id": "cable-signal", "number": "S1001", "length": 35, "cableTypeId": "type-signal",
-      "fromLocationId": "loc-panel", "toLocationId": "loc-sensor", "purpose": "Demo: transmitter signal via cable tray; electrical inputs intentionally blank",
-      "voltage": "", "loadAmps": null, "cableRating": "", "phase": ""
+      "id": "cable-tray-control",
+      "number": "C1002",
+      "length": 100,
+      "cableTypeId": "type-control",
+      "fromLocationId": "loc-panel",
+      "toLocationId": "loc-outlet",
+      "purpose": "Demo: control circuit through cable tray",
+      "voltage": "120",
+      "loadAmps": 1,
+      "cableRating": "75",
+      "phase": "Single"
     },
     {
-      "id": "cable-lighting", "number": "P1004", "length": 55, "cableTypeId": "type-lighting",
-      "fromLocationId": "loc-lights", "toLocationId": "loc-outlet", "purpose": "Demo: single-phase lighting",
-      "voltage": "120", "loadAmps": 8, "cableRating": "90", "phase": "Single"
+      "id": "cable-signal",
+      "number": "S1001",
+      "length": 35,
+      "cableTypeId": "type-signal",
+      "fromLocationId": "loc-panel",
+      "toLocationId": "loc-sensor",
+      "purpose": "Demo: transmitter signal via cable tray; electrical inputs intentionally blank",
+      "voltage": "",
+      "loadAmps": null,
+      "cableRating": "",
+      "phase": ""
     },
     {
-      "id": "cable-warning", "number": "P1005", "length": 25, "cableTypeId": "type-motor",
-      "fromLocationId": "loc-panel", "toLocationId": "loc-outlet", "purpose": "DEMO WARNING: intentionally short cable and overfilled conduit",
-      "voltage": "240", "loadAmps": 15, "cableRating": "60", "phase": "Single"
+      "id": "cable-lighting",
+      "number": "P1004",
+      "length": 55,
+      "cableTypeId": "type-lighting",
+      "fromLocationId": "loc-lights",
+      "toLocationId": "loc-outlet",
+      "purpose": "Demo: single-phase lighting",
+      "voltage": "120",
+      "loadAmps": 8,
+      "cableRating": "90",
+      "phase": "Single"
+    },
+    {
+      "id": "cable-warning",
+      "number": "P1005",
+      "length": 25,
+      "cableTypeId": "type-motor",
+      "fromLocationId": "loc-panel",
+      "toLocationId": "loc-outlet",
+      "purpose": "DEMO WARNING: intentionally short cable and overfilled conduit",
+      "voltage": "240",
+      "loadAmps": 15,
+      "cableRating": "60",
+      "phase": "Single"
     }
   ],
   "conduits": [
     {
-      "id": "conduit-feeder-1", "number": "P1001", "size": "2\"", "racewayType": "pvc-s40", "racewayArea": 3.291,
-      "length": 120, "fillCondition": "standard", "nippleLengthInches": null,
-      "fromLocationId": "loc-swgr", "toLocationId": "loc-mcc", "cableIds": ["cable-feeder-1"]
+      "id": "conduit-feeder-1",
+      "number": "P1001",
+      "size": "2\"",
+      "racewayType": "pvc-s40",
+      "racewayArea": 3.291,
+      "length": 120,
+      "fillCondition": "standard",
+      "nippleLengthInches": null,
+      "fromLocationId": "loc-swgr",
+      "toLocationId": "loc-mcc",
+      "cableIds": [
+        "cable-feeder-1"
+      ]
     },
     {
-      "id": "conduit-feeder-2", "number": "P1002", "size": "2\"", "racewayType": "pvc-s40", "racewayArea": 3.291,
-      "length": 120, "fillCondition": "standard", "nippleLengthInches": null,
-      "fromLocationId": "loc-swgr", "toLocationId": "loc-mcc", "cableIds": ["cable-feeder-2"]
+      "id": "conduit-feeder-2",
+      "number": "P1002",
+      "size": "2\"",
+      "racewayType": "pvc-s40",
+      "racewayArea": 3.291,
+      "length": 120,
+      "fillCondition": "standard",
+      "nippleLengthInches": null,
+      "fromLocationId": "loc-swgr",
+      "toLocationId": "loc-mcc",
+      "cableIds": [
+        "cable-feeder-2"
+      ]
     },
     {
-      "id": "conduit-shared", "number": "P1003", "size": "2\"", "racewayType": "rmc", "racewayArea": 3.408,
-      "length": 55, "fillCondition": "standard", "nippleLengthInches": null,
-      "fromLocationId": "loc-mcc", "toLocationId": "tee-1", "cableIds": ["cable-motor", "cable-control"]
+      "id": "conduit-shared",
+      "number": "P1003",
+      "size": "2\"",
+      "racewayType": "rmc",
+      "racewayArea": 3.408,
+      "length": 55,
+      "fillCondition": "standard",
+      "nippleLengthInches": null,
+      "fromLocationId": "loc-mcc",
+      "toLocationId": "tee-1",
+      "cableIds": [
+        "cable-motor",
+        "cable-control"
+      ]
     },
     {
-      "id": "conduit-pump", "number": "P1004", "size": "1-1/2\"", "racewayType": "rmc", "racewayArea": 2.071,
-      "length": 30, "fillCondition": "standard", "nippleLengthInches": null,
-      "fromLocationId": "tee-1", "toLocationId": "loc-pump", "cableIds": ["cable-motor"]
+      "id": "conduit-pump",
+      "number": "P1004",
+      "size": "1-1/2\"",
+      "racewayType": "rmc",
+      "racewayArea": 2.071,
+      "length": 30,
+      "fillCondition": "standard",
+      "nippleLengthInches": null,
+      "fromLocationId": "tee-1",
+      "toLocationId": "loc-pump",
+      "cableIds": [
+        "cable-motor"
+      ]
     },
     {
-      "id": "conduit-control", "number": "C1001", "size": "1\"", "racewayType": "emt", "racewayArea": 0.864,
-      "length": 1.5, "fillCondition": "nipple", "nippleLengthInches": 18,
-      "fromLocationId": "tee-1", "toLocationId": "loc-panel", "cableIds": ["cable-control"]
+      "id": "conduit-control",
+      "number": "C1001",
+      "size": "1\"",
+      "racewayType": "emt",
+      "racewayArea": 0.864,
+      "length": 1.5,
+      "fillCondition": "nipple",
+      "nippleLengthInches": 18,
+      "fromLocationId": "tee-1",
+      "toLocationId": "loc-panel",
+      "cableIds": [
+        "cable-control"
+      ]
     },
     {
-      "id": "conduit-tray", "number": "C1002", "size": "3/4\"", "racewayType": "pvc-s80", "racewayArea": 0.409,
-      "length": 15, "fillCondition": "standard", "nippleLengthInches": null,
-      "fromLocationId": "loc-panel", "toLocationId": "__trurun_cable_tray__", "cableIds": ["cable-signal"]
+      "id": "conduit-tray",
+      "number": "C1002",
+      "size": "3/4\"",
+      "racewayType": "pvc-s80",
+      "racewayArea": 0.409,
+      "length": 15,
+      "fillCondition": "standard",
+      "nippleLengthInches": null,
+      "fromLocationId": "loc-panel",
+      "toLocationId": "__trurun_cable_tray__",
+      "cableIds": [
+        "cable-signal"
+      ]
     },
     {
-      "id": "conduit-lighting", "number": "P1006", "size": "1/2\"", "racewayType": "emt", "racewayArea": 0.304,
-      "length": 40, "fillCondition": "standard", "nippleLengthInches": null,
-      "fromLocationId": "loc-lights", "toLocationId": "loc-outlet", "cableIds": ["cable-lighting"]
+      "id": "conduit-tray-control-from",
+      "number": "C1003",
+      "size": "3/4\"",
+      "racewayType": "pvc-s80",
+      "racewayArea": 0.409,
+      "length": 15,
+      "fillCondition": "standard",
+      "nippleLengthInches": null,
+      "fromLocationId": "loc-panel",
+      "toLocationId": "__trurun_cable_tray__",
+      "cableIds": [
+        "cable-tray-control"
+      ]
     },
     {
-      "id": "conduit-warning", "number": "P1007", "size": "1/2\"", "racewayType": "emt", "racewayArea": 0.304,
-      "length": 30, "fillCondition": "standard", "nippleLengthInches": null,
-      "fromLocationId": "loc-panel", "toLocationId": "loc-outlet", "cableIds": ["cable-warning"]
+      "id": "conduit-tray-control-to",
+      "number": "C1004",
+      "size": "3/4\"",
+      "racewayType": "pvc-s80",
+      "racewayArea": 0.409,
+      "length": 20,
+      "fillCondition": "standard",
+      "nippleLengthInches": null,
+      "fromLocationId": "__trurun_cable_tray__",
+      "toLocationId": "loc-outlet",
+      "cableIds": [
+        "cable-tray-control"
+      ]
     },
     {
-      "id": "conduit-spare", "number": "P1008", "size": "1\"", "racewayType": "pvc-s40", "racewayArea": 0.832,
-      "length": 25, "fillCondition": "standard", "nippleLengthInches": null,
-      "fromLocationId": "loc-swgr", "toLocationId": "loc-lights", "cableIds": []
+      "id": "conduit-lighting",
+      "number": "P1006",
+      "size": "1/2\"",
+      "racewayType": "emt",
+      "racewayArea": 0.304,
+      "length": 40,
+      "fillCondition": "standard",
+      "nippleLengthInches": null,
+      "fromLocationId": "loc-lights",
+      "toLocationId": "loc-outlet",
+      "cableIds": [
+        "cable-lighting"
+      ]
+    },
+    {
+      "id": "conduit-warning",
+      "number": "P1007",
+      "size": "1/2\"",
+      "racewayType": "emt",
+      "racewayArea": 0.304,
+      "length": 30,
+      "fillCondition": "standard",
+      "nippleLengthInches": null,
+      "fromLocationId": "loc-panel",
+      "toLocationId": "loc-outlet",
+      "cableIds": [
+        "cable-warning"
+      ]
+    },
+    {
+      "id": "conduit-spare",
+      "number": "S1008",
+      "size": "1\"",
+      "racewayType": "pvc-s40",
+      "racewayArea": 0.832,
+      "length": 25,
+      "fillCondition": "standard",
+      "nippleLengthInches": null,
+      "fromLocationId": "loc-swgr",
+      "toLocationId": "loc-lights",
+      "cableIds": []
     }
-  ]
+  ],
+  "exportedAt": "2026-11-29T14:16:35.097Z",
+  "formatVersion": 1
 }

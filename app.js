@@ -806,6 +806,33 @@ function cableConduitRoute(cable) {
   return { status: "complete", conduits: route };
 }
 
+function legacyCableRouteDescription(cable, conduits) {
+  if (conduits.length === 1) {
+    const conduit = conduits[0];
+    const start = routeNodeKey(cable.fromLocationId);
+    const end = routeNodeKey(cable.toLocationId);
+    if (conduit.fromLocationId === CABLE_TRAY_LOCATION_ID || conduit.toLocationId === CABLE_TRAY_LOCATION_ID) {
+      const equipmentId = conduit.fromLocationId === CABLE_TRAY_LOCATION_ID ? conduit.toLocationId : conduit.fromLocationId;
+      const equipment = routeNodeKey(equipmentId);
+      if (equipment && equipment === start && equipment !== end) return `${conduit.number} → Tray`;
+      if (equipment && equipment === end && equipment !== start) return `Tray → ${conduit.number}`;
+    }
+    return conduit.number;
+  }
+  if (conduits.length !== 2) return null;
+  const start = routeNodeKey(cable.fromLocationId);
+  const end = routeNodeKey(cable.toLocationId);
+  if (!start || !end || start === end) return null;
+  const trayEquipmentKey = (conduit) => {
+    if (conduit.fromLocationId === CABLE_TRAY_LOCATION_ID) return routeNodeKey(conduit.toLocationId);
+    if (conduit.toLocationId === CABLE_TRAY_LOCATION_ID) return routeNodeKey(conduit.fromLocationId);
+    return null;
+  };
+  const first = conduits.find((conduit) => trayEquipmentKey(conduit) === start);
+  const last = conduits.find((conduit) => trayEquipmentKey(conduit) === end);
+  return first && last && first !== last ? `${first.number} → Tray → ${last.number}` : null;
+}
+
 function cableLengthCheck(cable, conduits, route) {
   if (!hasScheduledLength(cable.length)) return { status: "review", detail: "Cable length not set" };
   if (!conduits.length) return { status: "review", detail: "No conduit assigned" };
@@ -1208,9 +1235,13 @@ function renderCableRow(cables) {
     const className = check.status === "pass" ? "fill-pass" : check.status === "short" ? "fill-fail" : "neutral";
     return `<span class="secondary-cell">${cables.length > 1 ? `${escapeHtml(member.number)}: ` : ""}<span class="tag ${className}">${label}</span></span><span class="secondary-cell fill-details">${escapeHtml(check.detail)}</span>`;
   }).join("") : "";
-  const routeDetails = routes.map(({ cable: member, route }) => {
-    const prefix = cables.length > 1 ? `${member.number}: ` : "";
-    const description = route.status === "complete"
+  const routeDetails = cables.map((member, index) => {
+    const route = routes.find((entry) => entry.cable.id === member.id)?.route;
+    const assigned = conduits.filter((conduit) => conduit.cableIds.includes(member.id));
+    const legacyRoute = route ? null : legacyCableRouteDescription(member, assigned);
+    if (!route && !legacyRoute) return "";
+    const prefix = cables.length > 1 ? `Set ${member.parallelSetIndex || index + 1} ` : "";
+    const description = !route ? `Route: ${legacyRoute}` : route.status === "complete"
       ? `Route: ${route.conduits.map((conduit) => conduit.number).join(" → ")}`
       : `Route warning: ${route.message}`;
     return `<span class="secondary-cell">${escapeHtml(prefix + description)}</span>`;

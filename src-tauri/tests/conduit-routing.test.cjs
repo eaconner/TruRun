@@ -198,7 +198,7 @@ test("reports incomplete, branched, and disconnected cable assignments without i
   assert.match(context.cableConduitRoute(cable).message, /disconnected/);
 });
 
-test("does not infer connections through the generic cable tray or change legacy route display", () => {
+test("does not infer validated connections through the generic cable tray", () => {
   const context = routeContext();
   const cable = { id: "c1", fromLocationId: "e1", toLocationId: "e2" };
   context.state.conduits = [conduit("a", "e1", "tray", ["c1"])];
@@ -309,6 +309,45 @@ test("cable schedule conduit assignment shows the route without the assigned con
     { id: "c1", number: "C1", fromLocationId: "e1", toLocationId: "e2" },
   ]);
   assert.match(unassignedRow, />Unassigned</);
+});
+
+test("cable schedule shows single-conduit and tray routes in cable direction", () => {
+  const context = lengthCheckContext();
+  Object.assign(context, {
+    showCableLengthCheck: false,
+    cableType: () => null,
+    cableLocationName: (id) => id,
+    escapeHtml: (value) => String(value),
+  });
+  const start = source.indexOf("function renderCableRow(cables)");
+  const end = source.indexOf("\n/**", start);
+  assert.ok(start >= 0 && end > start);
+  vm.runInContext(source.slice(start, end), context);
+  const c1 = { id: "c1", number: "C1", fromLocationId: "e1", toLocationId: "e2", parallelGroupId: "g1", parallelSetIndex: 1 };
+  const c2 = { ...c1, id: "c2", number: "C2", parallelSetIndex: 2 };
+
+  context.state.conduits = [conduit("p1", "e2", "e1", ["c1"])];
+  assert.match(context.renderCableRow([c1]), /Route: P1<\/span>/);
+  context.state.conduits = [
+    conduit("p2", "e2", "tray", ["c1"]),
+    conduit("p1", "tray", "e1", ["c1"]),
+    conduit("p3", "e1", "e2", ["c2"]),
+  ];
+  const row = context.renderCableRow([c1, c2]);
+  assert.match(row, /Set 1 Route: P1 → Tray → P2<\/span><span class="secondary-cell">Set 2 Route: P3<\/span>/);
+  assert.match(context.renderCableRow([c2, c1]), /Set 2 Route: P3<\/span><span class="secondary-cell">Set 1 Route: P1 → Tray → P2/);
+  assert.match(context.renderCableRow([{ ...c1, fromLocationId: "e2", toLocationId: "e1" }]), /Route: P2 → Tray → P1/);
+
+  context.state.conduits = [conduit("p1", "tray", "e1", ["c1"])];
+  assert.match(context.renderCableRow([c1]), /Route: P1 → Tray/);
+  context.state.conduits = [conduit("p2", "tray", "e2", ["c1"])];
+  assert.match(context.renderCableRow([c1]), /Route: Tray → P2/);
+  context.state.conduits.push(conduit("p3", "tray", "e3", ["c1"]));
+  assert.doesNotMatch(context.renderCableRow([c1]), /Route:/);
+
+  context.state.conduits = [conduit("p1", "e1", "t1", ["c1"]), conduit("p2", "t1", "tray", ["c1"])];
+  assert.match(context.renderCableRow([c1]), /Route warning: Cable tray routing is not tracked/);
+  assert.match(context.renderCableRow([c1, c2]), /Set 1 Route warning: Cable tray routing is not tracked/);
 });
 
 test("cable length checks reset on navigation but survive same-page updates", () => {
@@ -706,6 +745,11 @@ test("feature showcase exercises routing, fill, voltage drop, length checks, and
   assert.equal(context.cableLengthCheck(cable("cable-motor"), Array.from(route.conduits), route).status, "pass");
   assert.equal(context.cableLengthCheck(cable("cable-warning"), [conduit("conduit-warning")], null).status, "short");
   assert.equal(context.cableLengthCheck(cable("cable-signal"), [conduit("conduit-tray")], null).status, "review");
+  const trayCable = cable("cable-tray-control");
+  const trayConduits = conduits.filter((item) => item.cableIds.includes(trayCable.id));
+  assert.equal(trayConduits.length, 2);
+  assert.equal(context.legacyCableRouteDescription(trayCable, trayConduits), "C1003 → Tray → C1004");
+  assert.equal(context.cableLengthCheck(trayCable, trayConduits, context.cableConduitRoute(trayCable)).status, "review");
   assert.equal(context.conduitFillAnalysis(conduit("conduit-shared")).status, "pass");
   assert.equal(context.conduitFillAnalysis(conduit("conduit-control")).allowedPercent, 60);
   assert.equal(context.conduitFillAnalysis(conduit("conduit-warning")).status, "fail");

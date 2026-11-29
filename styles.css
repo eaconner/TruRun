@@ -605,23 +605,25 @@ body.printing-master-report { page: master-report; }
   .printing-voltage-drop .voltage-drop-report-table th:nth-child(2),
   .printing-voltage-drop .voltage-drop-report-table td:nth-child(2) { width: 18%; text-align: left; }
   .printing-voltage-drop .voltage-drop-report-table th:nth-child(3),
-  .printing-voltage-drop .voltage-drop-report-table td:nth-child(3) { width: 7%; }
+  .printing-voltage-drop .voltage-drop-report-table td:nth-child(3) { width: 6%; }
   .printing-voltage-drop .voltage-drop-report-table th:nth-child(4),
-  .printing-voltage-drop .voltage-drop-report-table td:nth-child(4) { width: 5%; }
+  .printing-voltage-drop .voltage-drop-report-table td:nth-child(4) { width: 7%; }
   .printing-voltage-drop .voltage-drop-report-table th:nth-child(5),
-  .printing-voltage-drop .voltage-drop-report-table td:nth-child(5) { width: 6%; }
+  .printing-voltage-drop .voltage-drop-report-table td:nth-child(5) { width: 5%; }
   .printing-voltage-drop .voltage-drop-report-table th:nth-child(6),
-  .printing-voltage-drop .voltage-drop-report-table td:nth-child(6),
+  .printing-voltage-drop .voltage-drop-report-table td:nth-child(6) { width: 6%; }
   .printing-voltage-drop .voltage-drop-report-table th:nth-child(7),
-  .printing-voltage-drop .voltage-drop-report-table td:nth-child(7) { width: 7%; }
+  .printing-voltage-drop .voltage-drop-report-table td:nth-child(7),
   .printing-voltage-drop .voltage-drop-report-table th:nth-child(8),
-  .printing-voltage-drop .voltage-drop-report-table td:nth-child(8),
+  .printing-voltage-drop .voltage-drop-report-table td:nth-child(8) { width: 7%; }
   .printing-voltage-drop .voltage-drop-report-table th:nth-child(9),
   .printing-voltage-drop .voltage-drop-report-table td:nth-child(9),
   .printing-voltage-drop .voltage-drop-report-table th:nth-child(10),
-  .printing-voltage-drop .voltage-drop-report-table td:nth-child(10) { width: 5%; }
+  .printing-voltage-drop .voltage-drop-report-table td:nth-child(10),
   .printing-voltage-drop .voltage-drop-report-table th:nth-child(11),
-  .printing-voltage-drop .voltage-drop-report-table td:nth-child(11) { width: 7%; }
+  .printing-voltage-drop .voltage-drop-report-table td:nth-child(11) { width: 5%; }
+  .printing-voltage-drop .voltage-drop-report-table th:nth-child(12),
+  .printing-voltage-drop .voltage-drop-report-table td:nth-child(12) { width: 7%; }
   .printing-voltage-drop .voltage-drop-report-table tbody tr { break-inside: avoid; page-break-inside: avoid; }
   .printing-voltage-drop .voltage-drop-print-empty { padding: 10pt; text-align: center; }
   .printing-master-report .app-shell, .printing-master-report #modal-root { display: none !important; }
@@ -655,23 +657,25 @@ body.printing-master-report { page: master-report; }
   .printing-master-report .voltage-drop-report-table th:nth-child(2),
   .printing-master-report .voltage-drop-report-table td:nth-child(2) { width: 18%; text-align: left; }
   .printing-master-report .voltage-drop-report-table th:nth-child(3),
-  .printing-master-report .voltage-drop-report-table td:nth-child(3) { width: 7%; }
+  .printing-master-report .voltage-drop-report-table td:nth-child(3) { width: 6%; }
   .printing-master-report .voltage-drop-report-table th:nth-child(4),
-  .printing-master-report .voltage-drop-report-table td:nth-child(4) { width: 5%; }
+  .printing-master-report .voltage-drop-report-table td:nth-child(4) { width: 7%; }
   .printing-master-report .voltage-drop-report-table th:nth-child(5),
-  .printing-master-report .voltage-drop-report-table td:nth-child(5) { width: 6%; }
+  .printing-master-report .voltage-drop-report-table td:nth-child(5) { width: 5%; }
   .printing-master-report .voltage-drop-report-table th:nth-child(6),
-  .printing-master-report .voltage-drop-report-table td:nth-child(6),
+  .printing-master-report .voltage-drop-report-table td:nth-child(6) { width: 6%; }
   .printing-master-report .voltage-drop-report-table th:nth-child(7),
-  .printing-master-report .voltage-drop-report-table td:nth-child(7) { width: 7%; }
+  .printing-master-report .voltage-drop-report-table td:nth-child(7),
   .printing-master-report .voltage-drop-report-table th:nth-child(8),
-  .printing-master-report .voltage-drop-report-table td:nth-child(8),
+  .printing-master-report .voltage-drop-report-table td:nth-child(8) { width: 7%; }
   .printing-master-report .voltage-drop-report-table th:nth-child(9),
   .printing-master-report .voltage-drop-report-table td:nth-child(9),
   .printing-master-report .voltage-drop-report-table th:nth-child(10),
-  .printing-master-report .voltage-drop-report-table td:nth-child(10) { width: 5%; }
+  .printing-master-report .voltage-drop-report-table td:nth-child(10),
   .printing-master-report .voltage-drop-report-table th:nth-child(11),
-  .printing-master-report .voltage-drop-report-table td:nth-child(11) { width: 7%; }
+  .printing-master-report .voltage-drop-report-table td:nth-child(11) { width: 5%; }
+  .printing-master-report .voltage-drop-report-table th:nth-child(12),
+  .printing-master-report .voltage-drop-report-table td:nth-child(12) { width: 7%; }
   .printing-master-report .voltage-drop-report-table tbody tr { break-inside: avoid; page-break-inside: avoid; }
   .printing-master-report .voltage-drop-print-empty { padding: 10pt; text-align: center; }
   .printing-master-report .bom-print { min-width: 0; background: #fff; color: #111; font-family: Arial, sans-serif; font-size: 9pt; }

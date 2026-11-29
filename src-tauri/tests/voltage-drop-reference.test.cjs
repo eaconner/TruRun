@@ -97,3 +97,82 @@ for (const example of examples) {
       `${example.source}: expected ${example.dropVolts} V, got ${dropVolts} V`);
   });
 }
+
+test("voltage drop table displays and sorts scheduled cable lengths", () => {
+  const groups = [
+    [{ id: "long", number: "P1", length: 120 }],
+    [{ id: "missing", number: "P2", length: null }],
+    [{ id: "parallel-1", number: "P3", length: 45.5 }, { id: "parallel-2", number: "P4", length: 45.5 }],
+    [{ id: "zero", number: "P5", length: 0 }],
+  ];
+  const context = {
+    state: { settings: { maxVoltageDropPercent: 3 } },
+    numberCollator: new Intl.Collator(undefined, { numeric: true }),
+    tableSortState: { voltageDrop: { column: "length", direction: "asc" } },
+    cableDisplayGroups: () => groups,
+    paginateRows: (rows) => rows,
+    renderPaginationControls: () => "",
+    escapeHtml: (value) => String(value),
+    voltageDropStatusClass: () => "fill-pass",
+    voltageDropRowData: (cables) => ({
+      cable: cables[0], cableNumbers: cables.map((cable) => cable.number).join(", "),
+      type: { specType: "1/C" }, material: "Copper", voltage: "120", numericLoadAmps: 1,
+      loadAmps: "1 A", cableAmpacity: "20 A", overheadClass: "fill-pass", ampacityOverhead: 19,
+      parallelSets: cables.length, rating: "75°C", phase: "Single",
+      voltageDrop: { percent: 1 }, voltageDropClass: "fill-pass", voltageDropTitle: "",
+    }),
+  };
+  vm.createContext(context);
+  vm.runInContext([
+    sourceBetween("function formatNumber(", "\n/**\n * Sums all scheduled"),
+    sourceBetween("function sortVoltageDropRows(", "\n// --- Notifications"),
+    sourceBetween("function renderVoltageDrop()", "\n/**"),
+    sourceBetween("function renderVoltageDropRow(", "\nfunction voltageDropRowData"),
+  ].join("\n"), context);
+
+  const html = context.renderVoltageDrop();
+  assert.match(html, /data-sort-column="specType"[^>]*>Spec Type<\/th><th[^>]*data-sort-column="length"[^>]*>Cable<br>Length ▲<\/th><th[^>]*data-sort-column="material"/);
+  assert.match(html, /<td class="primary-cell">P3, P4<\/td>\s*<td>1\/C<\/td>\s*<td>45\.5 ft<\/td>/);
+  assert.match(html, /<td class="primary-cell">P2<\/td>\s*<td>1\/C<\/td>\s*<td><span class="tag tbd">TBD<\/span><\/td>/);
+  assert.match(html, /<td class="primary-cell">P5<\/td>\s*<td>1\/C<\/td>\s*<td>0 ft<\/td>/);
+  assert.deepEqual(Array.from(context.sortVoltageDropRows(groups, "length", "desc"), (group) => group[0].id),
+    ["long", "parallel-1", "missing", "zero"]);
+});
+
+test("voltage drop CSV, print, and master reports include cable length after spec type", () => {
+  const rows = [125.5, 0, null].map((length, index) => ({
+    cable: { length, cableRating: "75" }, cableNumbers: `P${index + 1}`,
+    type: { specType: "1/C" }, material: "Copper", voltage: "120", numericLoadAmps: 1,
+    loadAmps: "1 A", cableAmpacity: "20 A", cableAmpacityValue: 20,
+    overheadClass: "fill-pass", ampacityOverhead: 19, parallelSets: index === 0 ? 2 : 1,
+    rating: "75°C", phase: "Single", voltageDrop: { percent: 1 }, voltageDropClass: "fill-pass",
+  }));
+  const context = {
+    state: { settings: { powerFactor: 0.85, maxVoltageDropPercent: 3 } },
+    voltageDropReportData: () => rows,
+    renderReportPrintHeader: () => "",
+    renderConduitCablePrint: () => "",
+    renderBillOfMaterialsPrint: () => "",
+    detail: () => "",
+    escapeHtml: (value) => String(value),
+  };
+  vm.createContext(context);
+  vm.runInContext([
+    sourceBetween("function formatNumber(", "\n/**\n * Sums all scheduled"),
+    sourceBetween("function voltageDropExportRows(", "\nfunction calculateCableVoltageDrop"),
+    sourceBetween("function renderVoltageDropPrint(", "\n/**"),
+    sourceBetween("function renderMasterReport(", "\n/**"),
+  ].join("\n"), context);
+
+  const exported = context.voltageDropExportRows();
+  assert.deepEqual(Array.from(exported[0]).slice(0, 4), ["Cable Numbers", "Spec Type", "Cable Length (ft)", "Cable Material"]);
+  assert.deepEqual(Array.from(exported.slice(1), (row) => row[2]), [125.5, 0, ""]);
+  for (const html of [context.renderVoltageDropPrint(), context.renderMasterReport()]) {
+    assert.match(html, /<th>SPEC<br>TYPE<\/th><th>CABLE LENGTH<br>\(FT\)<\/th><th>CABLE<br>MATERIAL<\/th>/);
+    assert.match(html, /<td>P1<\/td>\s*<td>1\/C<\/td>\s*<td>125\.5 ft<\/td>\s*<td>Copper<\/td>/);
+    assert.match(html, /<td>P2<\/td>\s*<td>1\/C<\/td>\s*<td>0 ft<\/td>/);
+    assert.match(html, /<td>P3<\/td>\s*<td>1\/C<\/td>\s*<td><span class="tag tbd">TBD<\/span><\/td>/);
+  }
+  context.voltageDropReportData = () => [];
+  assert.match(context.renderVoltageDropPrint(), /colspan="12"/);
+});

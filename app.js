@@ -575,7 +575,7 @@ function sortConduits(conduits, column = "number", direction = "asc") {
 /**
  * Sorts voltage drop rows by the specified column and direction.
  * @param {Array} groups - Cable display groups to sort
- * @param {string} column - Column to sort by: number, specType, material, voltage, load, ampacity, overhead, parallelSets, rating, phase, voltageDrop
+ * @param {string} column - Column to sort by: number, specType, length, material, voltage, load, ampacity, overhead, parallelSets, rating, phase, voltageDrop
  * @param {string} direction - Sort direction: 'asc' or 'desc'
  * @returns {Array} Sorted cable groups
  */
@@ -594,6 +594,9 @@ function sortVoltageDropRows(groups, column = "number", direction = "asc") {
       }
       case "specType":
         compareValue = numberCollator.compare(rowA.type?.specType || "", rowB.type?.specType || "");
+        break;
+      case "length":
+        compareValue = (Number(rowA.cable.length) || 0) - (Number(rowB.cable.length) || 0);
         break;
       case "material":
         compareValue = numberCollator.compare(rowA.material, rowB.material);
@@ -1271,7 +1274,7 @@ function renderVoltageDrop() {
     </div>
     ${totalRows ? `<div class="schedule-info"><strong>${rowsWithErrors} ${rowsWithErrors === 1 ? "row with errors" : "rows with errors"}</strong><span class="divider"></span><strong>${rowsPassing} ${rowsPassing === 1 ? "row passing" : "rows passing"}</strong><span class="divider"></span><span>${maxVoltageDropPercent}% voltage drop limit</span></div>` : ""}
     <section class="content-card">
-      ${rows.length ? `<div class="card-heading"><div><h2>All Cables</h2><p>Cable ampacity uses the selected material and rating; parallel sets show their combined ampacity. Ampacity Overhead is cable ampacity minus load. Voltage-drop values use NEC Table 9 impedance; missing inputs show 'NEEDS DATA'.</p></div></div><div class="table-wrap"><table class="wrapped-headers voltage-drop-table"><thead><tr>${headerCell("Cable<br>Number", "number")}${headerCell("Spec Type", "specType")}${headerCell("Cable Material", "material")}${headerCell("Voltage", "voltage")}${headerCell("Load<br>(Amps)", "load")}${headerCell("Cable<br>Ampacity", "ampacity")}${headerCell("Ampacity<br>Overhead", "overhead")}${headerCell("Parallel<br>Sets", "parallelSets")}${headerCell("Cable<br>Rating", "rating")}${headerCell("Phase", "phase")}${headerCell("Voltage<br>Drop %", "voltageDrop")}<th>Actions</th></tr></thead><tbody>${paginatedRows.map(renderVoltageDropRow).join("")}</tbody></table></div>${renderPaginationControls("voltageDrop", totalRows)}` : `<div class="empty-state"><div class="empty-icon"><span class="mdi mdi-chart-bar" aria-hidden="true"></span></div><h3>No cables yet</h3><p>Add cables from Cable Schedule to see their voltage-drop inputs here.</p></div>`}
+      ${rows.length ? `<div class="card-heading"><div><h2>All Cables</h2><p>Cable ampacity uses the selected material and rating; parallel sets show their combined ampacity. Ampacity Overhead is cable ampacity minus load. Voltage-drop values use NEC Table 9 impedance; missing inputs show 'NEEDS DATA'.</p></div></div><div class="table-wrap"><table class="wrapped-headers voltage-drop-table"><thead><tr>${headerCell("Cable<br>Number", "number")}${headerCell("Spec Type", "specType")}${headerCell("Cable<br>Length", "length")}${headerCell("Cable Material", "material")}${headerCell("Voltage", "voltage")}${headerCell("Load<br>(Amps)", "load")}${headerCell("Cable<br>Ampacity", "ampacity")}${headerCell("Ampacity<br>Overhead", "overhead")}${headerCell("Parallel<br>Sets", "parallelSets")}${headerCell("Cable<br>Rating", "rating")}${headerCell("Phase", "phase")}${headerCell("Voltage<br>Drop %", "voltageDrop")}<th>Actions</th></tr></thead><tbody>${paginatedRows.map(renderVoltageDropRow).join("")}</tbody></table></div>${renderPaginationControls("voltageDrop", totalRows)}` : `<div class="empty-state"><div class="empty-icon"><span class="mdi mdi-chart-bar" aria-hidden="true"></span></div><h3>No cables yet</h3><p>Add cables from Cable Schedule to see their voltage-drop inputs here.</p></div>`}
     </section>`;
 }
 
@@ -1307,6 +1310,7 @@ function renderVoltageDropRow(cables) {
   return `<tr>
     <td class="primary-cell">${escapeHtml(row.cableNumbers || "—")}</td>
     <td>${escapeHtml(row.type?.specType || "—")}</td>
+    <td>${renderScheduledLength(row.cable.length)}</td>
     <td>${escapeHtml(row.material)}</td>
     <td>${escapeHtml(row.voltage)}</td>
     <td>${Number.isFinite(row.numericLoadAmps) ? escapeHtml(row.loadAmps) : `<span class="tag tbd">TBD</span>`}</td>
@@ -1389,10 +1393,11 @@ function voltageDropReportData() {
 
 function voltageDropExportRows() {
   return [
-    ["Cable Numbers", "Spec Type", "Cable Material", "Voltage (V)", "Load (A)", "Cable Ampacity (A)", "Ampacity Overhead (A)", "Parallel Sets", "Cable Rating (°C)", "Phase", "Voltage Drop (%)"],
+    ["Cable Numbers", "Spec Type", "Cable Length (ft)", "Cable Material", "Voltage (V)", "Load (A)", "Cable Ampacity (A)", "Ampacity Overhead (A)", "Parallel Sets", "Cable Rating (°C)", "Phase", "Voltage Drop (%)"],
     ...voltageDropReportData().map((row) => [
       row.cableNumbers,
       row.type?.specType || "",
+      hasScheduledLength(row.cable.length) ? Number(row.cable.length) : "",
       row.material === "—" ? "" : row.material,
       row.voltage === "—" ? "" : row.voltage,
       Number.isFinite(row.numericLoadAmps) ? row.numericLoadAmps : "",
@@ -3237,12 +3242,13 @@ function renderVoltageDropPrint() {
   const rows = voltageDropReportData();
   const settings = state.settings;
   const headers = [
-    "Cable #", "Spec Type", "Cable Material", "Voltage", "Load (Amps)", "Cable Ampacity",
+    "Cable #", "Spec Type", "Cable Length", "Cable Material", "Voltage", "Load (Amps)", "Cable Ampacity",
     "Ampacity Overhead", "Parallel Sets", "Cable Rating", "Phase", "Voltage Drop %",
   ];
   const headerLines = {
     "CABLE #": ["CABLE", "#"],
     "SPEC TYPE": ["SPEC", "TYPE"],
+    "CABLE LENGTH": ["CABLE LENGTH", "(FT)"],
     "CABLE MATERIAL": ["CABLE", "MATERIAL"],
     "VOLTAGE": ["VOLTAGE", "(V)"],
     "LOAD (AMPS)": ["LOAD", "(AMPS)"],
@@ -3267,6 +3273,7 @@ function renderVoltageDropPrint() {
           return `<tr>
             <td>${escapeHtml(row.cableNumbers || "—")}</td>
             <td>${escapeHtml(row.type?.specType || "—")}</td>
+            <td>${renderScheduledLength(row.cable.length)}</td>
             <td>${escapeHtml(row.material)}</td>
             <td>${escapeHtml(row.voltage)}</td>
             <td>${escapeHtml(row.loadAmps)}</td>

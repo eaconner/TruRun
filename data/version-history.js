@@ -136,4 +136,13 @@ const VERSION_HISTORY = [
       "Simplified cable assignment display, standardized NEEDS DATA messages, and limited the initial version history display to the latest version.",
     ],
   },
+  {
+    version: "2026.11.21",
+    changes: [
+      "Added cable length to the Voltage Drop schedule, CSV, and print reports, with a sortable table column.",
+      "Corrected 1/0 AWG aluminum resistance and made 2023 NEC the default for new projects and projects without an edition selected.",
+      "Added a Feature Showcase example project.",
+      "Refined print/PDF report styling, including the Master Report page background and table borders.",
+    ],
+  },
 ];

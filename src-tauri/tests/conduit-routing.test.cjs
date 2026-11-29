@@ -786,6 +786,56 @@ test("feature showcase exercises routing, fill, voltage drop, length checks, and
   assert.equal(context.state.settings.conduitCableStyles.length, 1);
 });
 
+test("conduit fill CSV and print reports include every conduit and its fill results", () => {
+  const context = backupContext();
+  const project = JSON.parse(fs.readFileSync(path.join(__dirname, "../../examples/INT-003 - Example - Feature Showcase.ccs"), "utf8"));
+  context.state = context.validateBackupData(project);
+  context.numberCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+  context.renderReportPrintHeader = (title, details) => `<h1>${title}</h1>${details}`;
+  context.detail = (label, value) => `${label}: ${value}`;
+  context.renderConduitCablePrint = () => "<h1>Conduit Cable Schedule</h1>";
+  context.renderVoltageDropPrint = () => "<h1>Voltage Drop Report</h1>";
+  context.renderBillOfMaterialsPrint = () => "<h1>Bill of Materials</h1>";
+  const evaluate = (startMarker, endMarker) => {
+    const start = source.indexOf(startMarker);
+    const end = source.indexOf(endMarker, start);
+    assert.ok(start >= 0 && end > start);
+    vm.runInContext(source.slice(start, end), context);
+  };
+  evaluate("function escapeHtml(", "\n/**");
+  evaluate("function formatNumber(", "/**\n * Renders a length summary");
+  evaluate("function sortByNumber(", "\n/**");
+  evaluate("function connectedTeeConduits(", "\n/**\n * Gets the display name of a location including");
+  evaluate("function cableType(", "\n// --- Dashboard ---");
+  evaluate("function renderMasterReport(", "\n/**");
+  evaluate("function renderConduitFillPrint(", "\nfunction printConduitFillReport");
+
+  const missing = { ...context.state.conduits.find((item) => item.id === "conduit-warning"), id: "missing", number: "P1010", size: "", length: null };
+  context.state.conduits.push(missing);
+  const csv = context.conduitFillExportRows();
+  assert.equal(csv.length, context.state.conduits.length + 1);
+  assert.deepEqual(Array.from(csv[0]), ["Conduit Number", "Raceway Type", "Size", "NEC Fill Status", "Fill Used (%)", "Fill Allowed (%)", "Fill Details", "Conduit Length (ft)", "From Location", "To Location", "Assigned Cable Numbers"]);
+  const findRow = (number) => Array.from(csv.find((row) => row[0] === number));
+  assert.deepEqual(findRow("P1007").slice(3, 6), ["Fail", 133.9, 53]);
+  assert.deepEqual(findRow(context.state.conduits.find((item) => item.id === "conduit-spare").number).slice(3, 6), ["No cables", "", ""]);
+  assert.deepEqual(findRow("P1010").slice(3, 8), ["NEEDS DATA", "", "", "Select a conduit trade size", ""]);
+  assert.equal(findRow("C1003")[10], "C1002");
+  const printed = context.renderConduitFillPrint();
+  assert.match(printed, /<h1>Conduit Fill Report<\/h1>NEC Edition: 2023/);
+  assert.match(printed, /<th>CONDUIT<br>NUMBER<\/th><th>RACEWAY<br>\/ SIZE<\/th><th>NEC<br>FILL<\/th>/);
+  assert.match(printed, /fill-fail">Fail<\/span>[\s\S]*133\.9% used · 53% max/);
+  assert.match(printed, /NEEDS DATA<\/span>[\s\S]*Select a conduit trade size/);
+  assert.match(printed, /No cables<\/span>[\s\S]*No cables assigned/);
+  assert.match(printed, /Cable Tray/);
+  const master = context.renderMasterReport();
+  assert.ok(master.indexOf("Conduit Cable Schedule") < master.indexOf("Conduit Fill Report"));
+  assert.ok(master.indexOf("Conduit Fill Report") < master.indexOf("Voltage Drop Report"));
+  assert.ok(master.indexOf("Voltage Drop Report") < master.indexOf("Bill of Materials"));
+  context.state.conduits = [];
+  assert.equal(context.conduitFillExportRows().length, 1);
+  assert.match(context.renderConduitFillPrint(), /colspan="7">No conduit entries available/);
+});
+
 test("cable materials sort by manufacturer, then naturally by spec number", () => {
   const context = backupContext();
   context.numberCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });

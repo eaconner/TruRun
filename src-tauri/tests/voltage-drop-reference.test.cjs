@@ -208,6 +208,7 @@ test("voltage drop CSV, print, and master reports include cable length after spe
     voltageDropReportData: () => rows,
     renderReportPrintHeader: () => "",
     renderConduitCablePrint: () => "",
+    renderConduitFillPrint: () => "",
     renderBillOfMaterialsPrint: () => "",
     detail: () => "",
     escapeHtml: (value) => String(value),

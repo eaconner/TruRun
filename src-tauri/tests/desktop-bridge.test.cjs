@@ -179,7 +179,7 @@ function createPrintContext(invoke) {
 }
 
 test("desktop reports export PDFs with the expected orientation and cleanup", async () => {
-  for (const [report, landscape] of [["Bill of Materials", false], ["Master Report", true]]) {
+  for (const [report, landscape] of [["Bill of Materials", false], ["Conduit Fill Report", true], ["Master Report", true]]) {
     let finish;
     const calls = [];
     const result = createPrintContext((...args) => {
@@ -227,6 +227,50 @@ test("web reports continue using the print dialog and afterprint cleanup", async
   assert.equal(cleaned, true);
 });
 
+test("conduit fill actions export CSV and prepare and clean up print output", () => {
+  const classes = new Set();
+  const root = { innerHTML: "", replaceChildren() { this.innerHTML = ""; } };
+  const menu = { hidden: false };
+  const trigger = { setAttribute(name, value) { this[name] = value; } };
+  const exported = [];
+  let printCallback;
+  const context = {
+    nativePdfInProgress: false,
+    document: {
+      querySelector: (selector) => ({ "#print-root": root, "#export-menu": menu, "#export-trigger": trigger })[selector],
+      body: { classList: { add: (value) => classes.add(value), remove: (value) => classes.delete(value) } },
+    },
+    projectFileName: (extension, type) => `${type}.${extension}`,
+    conduitFillExportRows: () => [["Conduit Number"], ["P1"]],
+    exportCsv: (...args) => exported.push(args),
+    renderConduitFillPrint: () => "<table>fill report</table>",
+    printReport: (name, callback) => { assert.equal(name, "Conduit Fill Report"); printCallback = callback; },
+  };
+  vm.createContext(context);
+  for (const name of ["handleAction", "printConduitFillReport"]) {
+    const start = source.indexOf(`function ${name}(`);
+    const end = source.indexOf("\n}", start);
+    assert.ok(start >= 0 && end > start);
+    vm.runInContext(source.slice(start, end + 2), context);
+  }
+  context.handleAction("export-conduit-fill");
+  assert.equal(exported[0][0], "Conduit Fill Report.csv");
+  assert.deepEqual(exported[0][1], [["Conduit Number"], ["P1"]]);
+  context.handleAction("print-conduit-fill");
+  assert.equal(root.innerHTML, "<table>fill report</table>");
+  assert.equal(menu.hidden, true);
+  assert.equal(trigger["aria-expanded"], "false");
+  assert.equal(classes.has("printing-conduit-fill"), true);
+  printCallback();
+  assert.equal(root.innerHTML, "");
+  assert.equal(classes.has("printing-conduit-fill"), false);
+  context.nativePdfInProgress = true;
+  let warning;
+  context.showToast = (message) => { warning = message; };
+  context.handleAction("print-conduit-fill");
+  assert.match(warning, /already in progress/);
+});
+
 test("standalone and master BOM reports share the report header without changing the screen header", () => {
   const context = {
     state: { settings: { clientName: "Example", clientProjectNumber: "EX-002", internalProjectNumber: "INT-002", revisionNumber: "1", editorName: "Designer" } },
@@ -236,6 +280,7 @@ test("standalone and master BOM reports share the report header without changing
     projectName: () => "Conduit Tee",
     detail: (label, value) => `<label>${label}</label><span>${value}</span>`,
     renderConduitCablePrint: () => "",
+    renderConduitFillPrint: () => "",
     renderVoltageDropPrint: () => "",
   };
   vm.createContext(context);
@@ -284,6 +329,7 @@ test("BOM screen, print, and master reports show grouped totals in material orde
     detail: () => "",
     renderReportPrintHeader: () => "",
     renderConduitCablePrint: () => "",
+    renderConduitFillPrint: () => "",
     renderVoltageDropPrint: () => "",
   };
   vm.createContext(context);

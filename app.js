@@ -1020,6 +1020,28 @@ function conduitFillAnalysis(conduit) {
   };
 }
 
+function conduitFillReportData() {
+  return sortByNumber(state.conduits).map((conduit) => ({
+    conduit,
+    analysis: conduitFillAnalysis(conduit),
+    raceway: racewayTypeLabel(conduit.racewayType),
+    cables: conduit.cableIds.map((id) => state.cables.find((cable) => cable.id === id)?.number || "Removed"),
+  }));
+}
+
+function conduitFillExportRows() {
+  return [
+    ["Conduit Number", "Raceway Type", "Size", "NEC Fill Status", "Fill Used (%)", "Fill Allowed (%)", "Fill Details", "Conduit Length (ft)", "From Location", "To Location", "Assigned Cable Numbers"],
+    ...conduitFillReportData().map(({ conduit, analysis, raceway, cables }) => [
+      conduit.number, raceway, conduit.size || "", analysis.label,
+      analysis.fillPercent == null ? "" : Number(analysis.fillPercent.toFixed(1)),
+      analysis.allowedPercent ?? "", analysis.reason,
+      hasScheduledLength(conduit.length) ? Number(conduit.length) : "",
+      locationName(conduit.fromLocationId), locationName(conduit.toLocationId), cables.join("; "),
+    ]),
+  ];
+}
+
 // --- Dashboard ---
 /**
  * Renders the dashboard overview page.
@@ -2952,7 +2974,7 @@ function startNewProject() {
  * @param {string} fieldName - Target field name (for form updates)
  */
 function handleAction(action, id, fieldName) {
-  if (nativePdfInProgress && ["print-bom", "print-conduit-cable", "print-voltage-drop", "print-master-report"].includes(action)) {
+  if (nativePdfInProgress && ["print-bom", "print-conduit-cable", "print-conduit-fill", "print-voltage-drop", "print-master-report"].includes(action)) {
     return showToast("A PDF export is already in progress.", true);
   }
   if (action === "new-project") return startNewProject();
@@ -3119,6 +3141,7 @@ function handleAction(action, id, fieldName) {
   }
   if (action === "print-conduit-cable") printConduitCableSchedule();
   if (action === "export-bom") exportCsv(projectFileName("csv", "Bill of Materials"), billOfMaterialsExportRows());
+  if (action === "export-conduit-fill") exportCsv(projectFileName("csv", "Conduit Fill Report"), conduitFillExportRows());
   if (action === "export-voltage-drop") exportCsv(projectFileName("csv", "Voltage Drop Report"), voltageDropExportRows());
   if (action === "export-project") exportJson();
   if (action === "import-project") {
@@ -3132,6 +3155,7 @@ function handleAction(action, id, fieldName) {
     setPage("bom");
     printReport("Bill of Materials");
   }
+  if (action === "print-conduit-fill") printConduitFillReport();
   if (action === "print-voltage-drop") printVoltageDropReport();
   if (action === "print-master-report") printMasterReport();
 }
@@ -3203,7 +3227,7 @@ function renderConduitCablePrint() {
 }
 
 /**
- * Renders the master report combining Conduit Cable Schedule, Voltage Drop, and Bill of Materials.
+ * Renders the master report combining Conduit Cable Schedule, Conduit Fill, Voltage Drop, and Bill of Materials.
  * Each section appears on its own page when printed.
  * @returns {string} HTML string for master report print layout
  */
@@ -3212,6 +3236,9 @@ function renderMasterReport() {
     <div class="master-report">
       <main class="conduit-cable-print master-report-section">
         ${renderConduitCablePrint()}
+      </main>
+      <main class="conduit-fill-print master-report-section">
+        ${renderConduitFillPrint()}
       </main>
       <main class="voltage-drop-print master-report-section">
         ${renderVoltageDropPrint()}
@@ -3247,7 +3274,7 @@ function renderBillOfMaterialsPrint() {
 
 /**
  * Opens the browser print dialog for the master report.
- * Displays the combined Conduit Cable Schedule, Voltage Drop, and Bill of Materials reports.
+ * Displays the combined Conduit Cable Schedule, Conduit Fill, Voltage Drop, and Bill of Materials reports.
  */
 function printMasterReport() {
   const printRoot = document.querySelector("#print-root");
@@ -3273,6 +3300,48 @@ function printConduitCableSchedule() {
   document.body.classList.add("printing-conduit-cable");
   printReport("Conduit Cable Schedule", () => {
     document.body.classList.remove("printing-conduit-cable");
+    printRoot.replaceChildren();
+  });
+}
+
+function renderConduitFillPrint() {
+  const rows = conduitFillReportData();
+  const headers = [
+    ["CONDUIT", "NUMBER"], ["RACEWAY", "/ SIZE"], ["NEC", "FILL"], ["CONDUIT LENGTH", "(FT)"],
+    ["CONDUIT ROUTING", "FROM"], ["CONDUIT ROUTING", "TO"], ["ASSIGNED", "CABLES"],
+  ];
+  return `
+    <main class="conduit-cable-print conduit-fill-print">
+      ${renderReportPrintHeader("Conduit Fill Report", detail("NEC Edition", state.settings.necEdition))}
+      <table class="conduit-fill-report-table">
+        <thead><tr>${headers.map((lines) => `<th>${lines.map(escapeHtml).join("<br>")}</th>`).join("")}</tr></thead>
+        <tbody>${rows.length ? rows.map(({ conduit, analysis, raceway, cables }) => {
+          const fillClass = analysis.status === "pass" ? "fill-pass" : analysis.status === "fail" ? "fill-fail" : "neutral";
+          const fillDetails = analysis.status === "pass" || analysis.status === "fail"
+            ? `${analysis.fillPercent.toFixed(1)}% used · ${analysis.allowedPercent}% max`
+            : analysis.reason;
+          return `<tr>
+            <td>${escapeHtml(conduit.number)}</td>
+            <td>${escapeHtml(conduit.size || "TBD")}<span class="secondary-cell">${escapeHtml(raceway || "Raceway type not set")}</span></td>
+            <td><span class="tag ${fillClass}">${escapeHtml(analysis.label)}</span><span class="secondary-cell">${escapeHtml(fillDetails)}</span></td>
+            <td>${renderScheduledLength(conduit.length)}</td>
+            <td>${escapeHtml(locationName(conduit.fromLocationId))}</td>
+            <td>${escapeHtml(locationName(conduit.toLocationId))}</td>
+            <td>${escapeHtml(cables.length ? cables.join(", ") : "Unassigned")}</td>
+          </tr>`;
+        }).join("") : `<tr><td class="conduit-fill-print-empty" colspan="${headers.length}">No conduit entries available.</td></tr>`}</tbody>
+      </table>
+    </main>`;
+}
+
+function printConduitFillReport() {
+  const printRoot = document.querySelector("#print-root");
+  document.querySelector("#export-menu").hidden = true;
+  document.querySelector("#export-trigger").setAttribute("aria-expanded", "false");
+  printRoot.innerHTML = renderConduitFillPrint();
+  document.body.classList.add("printing-conduit-fill");
+  printReport("Conduit Fill Report", () => {
+    document.body.classList.remove("printing-conduit-fill");
     printRoot.replaceChildren();
   });
 }

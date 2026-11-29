@@ -1255,7 +1255,7 @@ function renderCableRow(cables) {
     ? { edit: `Edit parallel set ${cableNumbers}`, duplicate: `Duplicate parallel set ${cableNumbers}`, delete: `Delete parallel set ${cableNumbers}` }
     : { edit: `Edit ${cable.number}`, duplicate: `Duplicate ${cable.number}`, delete: `Delete ${cable.number}` };
   return `<tr data-searchable="${escapeHtml([cableNumbers, type?.manufacturer, type?.specNumber, type?.specType, cableLocationName(cable.fromLocationId), cableLocationName(cable.toLocationId), cable.purpose].join(" ").toLowerCase())}">
-    <td class="primary-cell">${escapeHtml(cableNumbers)}</td>
+    <td class="primary-cell">${cables.map((member) => escapeHtml(member.number)).join("<br>")}</td>
     <td>${cables.length}</td>
     <td>${escapeHtml(type?.manufacturer || "—")}<span class="secondary-cell">${escapeHtml(type?.specNumber || "Type unavailable")}</span></td>
     <td>${escapeHtml(type?.specType || "—")}</td><td>${renderScheduledLength(cable.length)}${lengthChecks}</td>

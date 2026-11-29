@@ -334,7 +334,11 @@ test("cable schedule shows single-conduit and tray routes in cable direction", (
     conduit("p3", "e1", "e2", ["c2"]),
   ];
   const row = context.renderCableRow([c1, c2]);
+  assert.match(row, /<td class="primary-cell">C1<br>C2<\/td>/);
+  assert.match(row, /data-searchable="c1, c2 /);
+  assert.match(row, /aria-label="Edit parallel set C1, C2"/);
   assert.match(row, /Set 1 Route: P1 → Tray → P2<\/span><span class="secondary-cell">Set 2 Route: P3<\/span>/);
+  assert.match(context.renderCableRow([c1]), /<td class="primary-cell">C1<\/td>/);
   assert.match(context.renderCableRow([c2, c1]), /Set 2 Route: P3<\/span><span class="secondary-cell">Set 1 Route: P1 → Tray → P2/);
   assert.match(context.renderCableRow([{ ...c1, fromLocationId: "e2", toLocationId: "e1" }]), /Route: P2 → Tray → P1/);
 

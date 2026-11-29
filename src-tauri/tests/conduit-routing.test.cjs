@@ -639,7 +639,7 @@ test("NEC edition defaults for new, saved, and imported projects without replaci
 test("example projects match the current project format and import unchanged", () => {
   const context = backupContext();
   const defaults = vm.runInContext("emptyState().settings", context);
-  for (const name of ["INT-001 - Example - First Test.ccs", "INT-002 - Example - Conduit Tee.ccs"]) {
+  for (const name of ["INT-001 - Example - First Test.ccs", "INT-002 - Example - Conduit Tee.ccs", "INT-003 - Example - Feature Showcase.ccs"]) {
     const project = JSON.parse(fs.readFileSync(path.join(__dirname, "../../examples", name), "utf8"));
     const restored = context.validateBackupData(project);
     assert.deepEqual(JSON.parse(JSON.stringify(restored)), {
@@ -656,6 +656,64 @@ test("example projects match the current project format and import unchanged", (
       assert.equal(Object.hasOwn(type, "customSpecType"), false);
     }
   }
+});
+
+test("feature showcase exercises routing, fill, voltage drop, length checks, and materials", () => {
+  const context = backupContext();
+  const project = JSON.parse(fs.readFileSync(path.join(__dirname, "../../examples/INT-003 - Example - Feature Showcase.ccs"), "utf8"));
+  context.state = context.validateBackupData(project);
+  context.numberCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+  const evaluate = (startMarker, endMarker) => {
+    const start = source.indexOf(startMarker);
+    const end = source.indexOf(endMarker, start);
+    assert.ok(start >= 0 && end > start);
+    vm.runInContext(source.slice(start, end), context);
+  };
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../../data/voltage-drop-data.js"), "utf8"), context);
+  evaluate("function formatNumber(", "/**\n * Renders a length summary");
+  evaluate("function sortByNumber(", "\n/**");
+  evaluate("function connectedTeeConduits(", "\n/**\n * Gets the display name of a location including");
+  evaluate("function cableType(", "\n// --- Dashboard ---");
+  evaluate("function cableDisplayGroups(", "\n/**");
+  evaluate("function calculateCableVoltageDrop(", "\n// --- Conduit Schedule ---");
+  evaluate("function billOfMaterialsGroups(", "\n/**");
+  evaluate("function parallelGroupMembers(", "\n/**");
+
+  const { cables, conduits } = context.state;
+  const cable = (id) => cables.find((item) => item.id === id);
+  const conduit = (id) => conduits.find((item) => item.id === id);
+  const locations = new Set([...project.settings.locations, ...project.settings.tees].map((item) => item.id));
+  locations.add("__trurun_cable_tray__");
+  assert.equal(new Set(cables.map((item) => item.id)).size, cables.length);
+  assert.equal(new Set(conduits.map((item) => item.id)).size, conduits.length);
+  for (const item of cables) {
+    assert.ok(project.settings.cableTypes.some((type) => type.id === item.cableTypeId), item.number);
+    assert.ok(locations.has(item.fromLocationId) && locations.has(item.toLocationId), item.number);
+  }
+  for (const item of conduits) {
+    assert.equal(context.racewayInternalAreaFor(item.racewayType, item.size), item.racewayArea);
+    assert.ok(item.cableIds.every((id) => cable(id)), item.number);
+    assert.ok(locations.has(item.fromLocationId) && locations.has(item.toLocationId), item.number);
+  }
+  const group = context.cableDisplayGroups().find((items) => items[0].parallelGroupId);
+  assert.equal(group.length, 2);
+  assert.ok(context.calculateCableVoltageDrop(group).percent < 3);
+  assert.ok(context.calculateCableVoltageDrop([cable("cable-control")]).percent > 3);
+  assert.equal(context.calculateCableVoltageDrop([cable("cable-signal")]).percent, null);
+  const route = context.cableConduitRoute(cable("cable-motor"));
+  assert.equal(route.status, "complete");
+  assert.equal(route.conduits.length, 2);
+  assert.equal(context.cableLengthCheck(cable("cable-motor"), Array.from(route.conduits), route).status, "pass");
+  assert.equal(context.cableLengthCheck(cable("cable-warning"), [conduit("conduit-warning")], null).status, "short");
+  assert.equal(context.cableLengthCheck(cable("cable-signal"), [conduit("conduit-tray")], null).status, "review");
+  assert.equal(context.conduitFillAnalysis(conduit("conduit-shared")).status, "pass");
+  assert.equal(context.conduitFillAnalysis(conduit("conduit-control")).allowedPercent, 60);
+  assert.equal(context.conduitFillAnalysis(conduit("conduit-warning")).status, "fail");
+  assert.equal(context.conduitFillAnalysis(conduit("conduit-spare")).status, "not-applicable");
+  const materials = context.billOfMaterialsGroups();
+  assert.equal(materials.usedCableTypes.length, project.settings.cableTypes.length);
+  assert.ok(materials.usedConduitGroups.length > 1);
+  assert.equal(context.state.settings.conduitCableStyles.length, 1);
 });
 
 test("imports old projects and preserves tees through project backup validation", () => {

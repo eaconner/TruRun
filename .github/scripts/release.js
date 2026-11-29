@@ -25,8 +25,8 @@ function main() {
   const remoteMain = run("git", ["ls-remote", "--refs", "origin", "refs/heads/main"]).split(/\s+/)[0];
   if (head !== remoteMain) throw new Error("HEAD must match origin/main. Push or update main before publishing.");
 
-  const expectedVersion = tag.slice(1).split(".").slice(0, 3).map(Number).join(".");
   const entry = latestVersion();
+  const expectedVersion = tag.slice(1).split(".").slice(0, entry.version.split(".").length).map(Number).join(".");
   const appVersion = entry.version.split(".").map(Number).join(".");
   if (expectedVersion !== appVersion) throw new Error(`Tag version does not match the latest app version (${appVersion}).`);
   if (!Array.isArray(entry.changes) || entry.changes.length === 0 ||

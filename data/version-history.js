@@ -154,4 +154,11 @@ const VERSION_HISTORY = [
       "Updated the Feature Showcase example with expanded cable and conduit routing scenarios.",
     ],
   },
+  {
+    version: "2026.11.22.1",
+    changes: [
+      "Updated GitHub Actions to use Node.js 24-compatible versions.",
+      "Added a release script to publish version history notes and build desktop packages.",
+    ],
+  },
 ];

@@ -25,7 +25,7 @@ else if (args === "status --porcelain") output = process.env.TEST_DIRTY || "";
 else if (args === "branch --show-current") output = "main";
 else if (args === "rev-parse HEAD") output = "1234567890abcdef";
 else if (args === "ls-remote --refs origin refs/heads/main") output = "1234567890abcdef\\trefs/heads/main";
-else if (args === "tag --list v2026.11.22") output = process.env.TEST_LOCAL_TAG || "";
+else if (args.startsWith("tag --list ")) output = process.env.TEST_LOCAL_TAG || "";
 else if (args === "remote get-url origin") output = "https://github.com/eaconner/ConduitCableSchedule.git";
 else if (args.startsWith("ls-remote --tags")) {
   if (process.env.TEST_REMOTE_TAG || fs.existsSync(process.env.TEST_ROOT + "/published")) {
@@ -77,6 +77,27 @@ test("desktop version command still accepts a history path and normalizes its ve
   const result = spawnSync(process.execPath, [versionScript, source], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout.trim(), "2026.1.1");
+});
+
+test("point releases use their full version for release notes and the base version for desktop builds", (t) => {
+  const f = fixture(t);
+  const history = path.join(f.root, "data/version-history.js");
+  fs.writeFileSync(history, 'const VERSION_HISTORY = [\n  { version: "2026.11.22.1", changes: ["Point release change."] },\n];\n');
+  const desktop = spawnSync(process.execPath, [versionScript, history], { encoding: "utf8" });
+  assert.equal(desktop.status, 0, desktop.stderr);
+  assert.equal(desktop.stdout.trim(), "2026.11.22");
+
+  for (const tag of ["v2026.11.22", "v2026.11.22.2"]) {
+    const mismatch = f.run({}, tag);
+    assert.notEqual(mismatch.status, 0);
+    assert.match(mismatch.stderr, /does not match the latest app version/);
+    assert.equal(fs.existsSync(path.join(f.root, "published")), false);
+  }
+  const result = f.run({}, "v2026.11.22.1");
+  assert.equal(result.status, 0, result.stderr);
+  const args = JSON.parse(fs.readFileSync(path.join(f.root, "args.json"), "utf8"));
+  assert.equal(args[args.indexOf("--title") + 1], "v2026.11.22.1");
+  assert.match(args[args.indexOf("--notes") + 1], /^- Point release change\./);
 });
 
 test("refuses to publish missing or invalid version history changes", (t) => {

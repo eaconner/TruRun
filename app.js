@@ -1054,6 +1054,10 @@ function renderDashboard() {
   const definedCableLengthCount = state.cables.filter((cable) => hasScheduledLength(cable.length)).length;
   const missingCableLengthCount = state.cables.length - definedCableLengthCount;
   const hasDefinedCableLength = definedCableLengthCount > 0;
+  const conduitLength = sumScheduledLengths(state.conduits);
+  const definedConduitLengthCount = state.conduits.filter((conduit) => hasScheduledLength(conduit.length)).length;
+  const missingConduitLengthCount = state.conduits.length - definedConduitLengthCount;
+  const hasDefinedConduitLength = definedConduitLengthCount > 0;
   const recent = cableDisplayGroups([...state.cables].reverse()).slice(0, 5);
   return `
     <div class="page-heading">
@@ -1062,8 +1066,9 @@ function renderDashboard() {
     </div>
     <div class="overview-grid">
       <article class="metric-card"><div class="metric-top">Total Cables <span class="metric-icon"><span class="mdi mdi-cable-data" aria-hidden="true"></span></span></div><div class="metric-value">${state.cables.length}</div><div class="metric-sub">Across the project schedule</div></article>
-      <article class="metric-card"><div class="metric-top">Total Conduits <span class="metric-icon"><span class="mdi mdi-pipe" aria-hidden="true"></span></span></div><div class="metric-value">${state.conduits.length}</div><div class="metric-sub">With ${state.conduits.reduce((sum, conduit) => sum + conduit.cableIds.length, 0)} cable assignments</div></article>
       <article class="metric-card"><div class="metric-top">Total Cable Length <span class="metric-icon"><span class="mdi mdi-ruler" aria-hidden="true"></span></span></div><div class="metric-value">${hasDefinedCableLength ? `${formatNumber(cableLength)}<span style="font-size:13px;font-weight:500;letter-spacing:0"> ft</span>` : "TBD"}</div><div class="metric-sub">${hasDefinedCableLength && missingCableLengthCount ? `<span class="metric-warning"><span class="mdi mdi-alert-outline" aria-hidden="true"></span> ${missingCableLengthCount} cable ${missingCableLengthCount === 1 ? "length" : "lengths"} not set</span>` : hasDefinedCableLength ? "Combined cable footage" : "No cable lengths defined"}</div></article>
+      <article class="metric-card"><div class="metric-top">Total Conduits <span class="metric-icon"><span class="mdi mdi-pipe" aria-hidden="true"></span></span></div><div class="metric-value">${state.conduits.length}</div><div class="metric-sub">With ${state.conduits.reduce((sum, conduit) => sum + conduit.cableIds.length, 0)} cable assignments</div></article>
+      <article class="metric-card"><div class="metric-top">Total Conduit Length <span class="metric-icon"><span class="mdi mdi-ruler" aria-hidden="true"></span></span></div><div class="metric-value">${hasDefinedConduitLength ? `${formatNumber(conduitLength)}<span style="font-size:13px;font-weight:500;letter-spacing:0"> ft</span>` : "TBD"}</div><div class="metric-sub">${hasDefinedConduitLength && missingConduitLengthCount ? `<span class="metric-warning"><span class="mdi mdi-alert-outline" aria-hidden="true"></span> ${missingConduitLengthCount} conduit ${missingConduitLengthCount === 1 ? "length" : "lengths"} not set</span>` : hasDefinedConduitLength ? "Combined conduit footage" : "No conduit lengths defined"}</div></article>
     </div>
     <section class="content-card" style="margin-bottom:18px">
       <div class="card-heading"><div><h2>Project Details</h2><p>Project identifiers and schedule ownership</p></div><button class="text-button" data-page="settings">Edit details →</button></div>

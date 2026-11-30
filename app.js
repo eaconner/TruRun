@@ -1370,7 +1370,7 @@ function renderVoltageDropRow(cables) {
     <td>${escapeHtml(row.type?.specType || "—")}</td>
     <td>${renderScheduledLength(row.cable.length)}</td>
     <td>${escapeHtml(row.material)}</td>
-    <td>${escapeHtml(row.voltage)}</td>
+    <td>${escapeHtml(row.voltage === "—" ? "—" : `${row.voltage}V`)}</td>
     <td>${Number.isFinite(row.numericLoadAmps) ? escapeHtml(row.loadAmps) : `<span class="tag tbd">TBD</span>`}</td>
     <td>${escapeHtml(row.cableAmpacity)}</td>
     <td><span class="tag ${row.overheadClass}">${row.ampacityOverhead === null ? "—" : `${formatNumber(row.ampacityOverhead)} A`}</span></td>
@@ -3388,7 +3388,7 @@ function renderVoltageDropPrint() {
             <td>${escapeHtml(row.type?.specType || "—")}</td>
             <td>${renderScheduledLength(row.cable.length)}</td>
             <td>${escapeHtml(row.material)}</td>
-            <td>${escapeHtml(row.voltage)}</td>
+            <td>${escapeHtml(row.voltage === "—" ? "—" : `${row.voltage} V`)}</td>
             <td>${escapeHtml(row.loadAmps)}</td>
             <td>${escapeHtml(row.cableAmpacity)}</td>
             <td><span class="tag ${row.overheadClass}">${row.ampacityOverhead === null ? "—" : `${formatNumber(row.ampacityOverhead)} A`}</span></td>

@@ -39,7 +39,7 @@ default export remains available and is not changed by importing a style.
 
 | Field | Default heading | Contents |
 | --- | --- | --- |
-| `conduit_number` | CONDUIT # | Conduit number, on conduit rows |
+| `conduit_number` | CONDUIT NUMBER | Conduit number, on conduit rows |
 | `conduit_size` | CONDUIT SIZE | Conduit size, on conduit rows |
 | `length` | CONDUIT / CABLE LENGTH | Conduit or cable length in feet |
 | `cable_number` | CABLE NUMBER | Cable number, on cable rows |

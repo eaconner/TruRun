@@ -379,12 +379,16 @@ function hasScheduledLength(value) {
 }
 
 /**
- * Renders a cable length value with units (ft) or TBD indicator.
+ * Renders a scheduled length with units or a TBD indicator.
  * @param {number} value - Length value in feet
  * @returns {string} HTML string with formatted length or TBD tag
  */
-function renderScheduledLength(value) {
-  return hasScheduledLength(value) ? `${formatNumber(value)} ft` : `<span class="tag tbd">TBD</span>`;
+function renderScheduledLength(value, unit = "ft") {
+  return hasScheduledLength(value) ? `${formatNumber(value)} ${unit}` : `<span class="tag tbd">TBD</span>`;
+}
+
+function formatCableLength(value) {
+  return `${Number(value)} FT`;
 }
 
 /**
@@ -1089,7 +1093,7 @@ function renderDashboard() {
         const cable = cables[0];
         const cableNumbers = cables.map((member) => member.number).join(", ");
         const type = cableType(cable.cableTypeId);
-        return `<tr><td class="primary-cell">${escapeHtml(cableNumbers)}</td><td>${cables.length}</td><td>${escapeHtml(type?.specNumber || "—")}<span class="secondary-cell">${escapeHtml(type?.specType || "Cable type unavailable")}</span></td><td>${renderScheduledLength(cable.length)}</td><td>${escapeHtml(cableLocationName(cable.fromLocationId))} <span style="color:#a6aeba">→</span> ${escapeHtml(cableLocationName(cable.toLocationId))}</td><td>${escapeHtml(cable.purpose || "—")}</td></tr>`;
+        return `<tr><td class="primary-cell">${escapeHtml(cableNumbers)}</td><td>${cables.length}</td><td>${escapeHtml(type?.specNumber || "—")}<span class="secondary-cell">${escapeHtml(type?.specType || "Cable type unavailable")}</span></td><td>${renderScheduledLength(cable.length, "FT")}</td><td>${escapeHtml(cableLocationName(cable.fromLocationId))} <span style="color:#a6aeba">→</span> ${escapeHtml(cableLocationName(cable.toLocationId))}</td><td>${escapeHtml(cable.purpose || "—")}</td></tr>`;
       }).join("")}</tbody></table></div>` : `<div class="empty-state"><div class="empty-icon"><span class="mdi mdi-cable-data" aria-hidden="true"></span></div><h3>Your schedule starts here</h3><p>Add cable types and equipment locations in Settings, then create your first cable schedule entry.</p><button class="button button-primary" data-action="new-cable"><span class="mdi mdi-plus" aria-hidden="true"></span>Create a cable</button></div>`}
     </section>`;
 }
@@ -1290,7 +1294,7 @@ function renderCableRow(cables) {
     <td class="primary-cell">${cables.map((member) => escapeHtml(member.number)).join("<br>")}</td>
     <td>${cables.length}</td>
     <td>${escapeHtml(type?.manufacturer || "—")}<span class="secondary-cell">${escapeHtml(type?.specNumber || "Type unavailable")}</span></td>
-    <td>${escapeHtml(type?.specType || "—")}</td><td>${renderScheduledLength(cable.length)}${lengthChecks}</td>
+    <td>${escapeHtml(type?.specType || "—")}</td><td>${renderScheduledLength(cable.length, "FT")}${lengthChecks}</td>
     <td>${escapeHtml(cableLocationName(cable.fromLocationId))}</td><td>${escapeHtml(cableLocationName(cable.toLocationId))}</td>
     <td>${escapeHtml(cable.purpose || "—")}</td><td>${conduitStatus}</td><td><div class="table-actions"><button class="icon-button" data-action="edit-cable" data-id="${cable.id}" aria-label="${escapeHtml(actionLabels.edit)}"><span class="mdi mdi-pencil-outline" aria-hidden="true"></span></button><button class="icon-button" data-action="duplicate-cable" data-id="${cable.id}" aria-label="${escapeHtml(actionLabels.duplicate)}"><span class="mdi mdi-content-copy" aria-hidden="true"></span></button><button class="icon-button delete" data-action="delete-cable" data-id="${cable.id}" aria-label="${escapeHtml(actionLabels.delete)}"><span class="mdi mdi-delete-outline" aria-hidden="true"></span></button></div></td>
   </tr>`;
@@ -1373,7 +1377,7 @@ function renderVoltageDropRow(cables) {
   return `<tr>
     <td class="primary-cell">${escapeHtml(row.cableNumbers || "—")}</td>
     <td>${escapeHtml(row.type?.specType || "—")}</td>
-    <td>${renderScheduledLength(row.cable.length)}</td>
+    <td>${renderScheduledLength(row.cable.length, "FT")}</td>
     <td>${escapeHtml(row.material)}</td>
     <td>${escapeHtml(row.voltage === "—" ? "—" : `${row.voltage}V`)}</td>
     <td>${Number.isFinite(row.numericLoadAmps) ? escapeHtml(row.loadAmps) : `<span class="tag tbd">TBD</span>`}</td>
@@ -1460,7 +1464,7 @@ function voltageDropExportRows() {
     ...voltageDropReportData().map((row) => [
       row.cableNumbers,
       row.type?.specType || "",
-      hasScheduledLength(row.cable.length) ? Number(row.cable.length) : "",
+      hasScheduledLength(row.cable.length) ? formatCableLength(row.cable.length) : "",
       row.material === "—" ? "" : row.material,
       row.voltage === "—" ? "" : row.voltage,
       Number.isFinite(row.numericLoadAmps) ? row.numericLoadAmps : "",
@@ -3391,7 +3395,7 @@ function renderVoltageDropPrint() {
           return `<tr>
             <td>${escapeHtml(row.cableNumbers || "—")}</td>
             <td>${escapeHtml(row.type?.specType || "—")}</td>
-            <td>${renderScheduledLength(row.cable.length)}</td>
+            <td>${renderScheduledLength(row.cable.length, "FT")}</td>
             <td>${escapeHtml(row.material)}</td>
             <td>${escapeHtml(row.voltage === "—" ? "—" : `${row.voltage} V`)}</td>
             <td>${escapeHtml(row.loadAmps)}</td>
@@ -3476,7 +3480,7 @@ function cableExportRows() {
     ["Cable Number", "Cable Length (ft)", "Manufacturer", "Spec Number", "Spec Type", "Overall Diameter (in)", "Net Weight (lbs/1000')", "From Location", "To Location", "Cable Purpose"],
     ...sortByNumber(state.cables).map((cable) => {
       const type = cableType(cable.cableTypeId);
-      return [cable.number, cable.length, type?.manufacturer, type?.specNumber, type?.specType, type?.diameter, type?.netWeight, cableLocationName(cable.fromLocationId), cableLocationName(cable.toLocationId), cablePurposeDisplay(cable)];
+      return [cable.number, hasScheduledLength(cable.length) ? formatCableLength(cable.length) : cable.length, type?.manufacturer, type?.specNumber, type?.specType, type?.diameter, type?.netWeight, cableLocationName(cable.fromLocationId), cableLocationName(cable.toLocationId), cablePurposeDisplay(cable)];
     }),
   ];
 }
@@ -3580,7 +3584,7 @@ function conduitCableExportRows(extraColumns = []) {
       const manufacturerAndSpec = [type?.manufacturer, type?.specNumber].filter(Boolean).join(" ");
       const length = listedCableIds.has(cable.id)
         ? "*"
-        : hasScheduledLength(cable.length) ? Number(cable.length) : "TBD";
+        : hasScheduledLength(cable.length) ? formatCableLength(cable.length) : "TBD";
       listedCableIds.add(cable.id);
       rows.push([
         null,

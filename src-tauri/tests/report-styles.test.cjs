@@ -27,7 +27,6 @@ function createContext() {
     normalizeCableTypeMaterials: (project) => project,
     normalizedLocationName: (name) => name,
     sortByNumber: (items) => [...items].sort((a, b) => a.number.localeCompare(b.number)),
-    hasScheduledLength: (length) => length !== null && length !== undefined,
     locationName: (id) => id,
     cableLocationName: (id) => id,
     cablePurposeDisplay: (cable) => cable.purpose,
@@ -37,6 +36,8 @@ function createContext() {
   vm.createContext(context);
   vm.runInContext(section("const CONDUIT_CABLE_COLUMNS", "// --- Initial project state ---"), context);
   vm.runInContext(section("const emptyState = () =>", "/**\n * Loads application state"), context);
+  vm.runInContext(section("function formatNumber(", "/**\n * Sums all scheduled"), context);
+  vm.runInContext(section("function cableExportRows(", "/**\n * Generates export rows for conduit schedule"), context);
   vm.runInContext(section("function reportPercent(", "/**\n * Exports data rows to CSV"), context);
   vm.runInContext(section("function exportCsv(", "/**\n * Exports the current project state"), context);
   vm.runInContext(section("function validateBackupData(", "async function importProjectBackup"), context);
@@ -109,7 +110,7 @@ test("conduit cable print formats only numeric lengths with feet in standalone a
   const rows = [
     ["CONDUIT NUMBER", "CONDUIT SIZE", "CONDUIT / CABLE LENGTH", "CABLE NUMBER"],
     ["P1", "1\"", 0, null],
-    [null, null, 25.5, "C1"],
+    [null, null, "25.5 FT", "C1"],
     [null, null, "*", "C2"],
     null,
     ["P2", "TBD", "TBD", null],
@@ -128,12 +129,12 @@ test("conduit cable print formats only numeric lengths with feet in standalone a
   for (const html of [context.renderConduitCablePrint(), context.renderMasterReport()]) {
     assert.match(html, /<th>CONDUIT<br>\/ CABLE<br>LENGTH<\/th>/);
     assert.match(html, /<td>0 ft<\/td>/);
-    assert.match(html, /<td>25\.5 ft<\/td>/);
+    assert.match(html, /<td>25\.5 FT<\/td>/);
     assert.match(html, /<td>\*<\/td>/);
     assert.match(html, /<td>TBD<\/td><td><\/td>/);
   }
   assert.equal(rows[1][2], 0);
-  assert.equal(rows[2][2], 25.5);
+  assert.equal(rows[2][2], "25.5 FT");
 });
 
 test("example style validates and rejects malformed or duplicate layouts", () => {
@@ -165,9 +166,9 @@ test("custom export reorders existing rows without changing the default or CSV s
   context.download = (...args) => downloads.push(args);
   context.exportConduitCableCsv();
   const defaultCsv = downloads[0][1];
-  assert.match(defaultCsv, /^﻿"CONDUIT #","CONDUIT SIZE","CONDUIT \/ CABLE LENGTH","CABLE NUMBER"/);
+  assert.match(defaultCsv, /^﻿"CONDUIT NUMBER","CONDUIT SIZE","CONDUIT \/ CABLE LENGTH","CABLE NUMBER"/);
   assert.match(defaultCsv, /"P1","1""","10","","","","","SOURCE","TEE","CONDUIT ROUTING"/);
-  assert.match(defaultCsv, /"","","30","Cable-a","MAKER SPEC","1","3\/C","SOURCE","LOAD","POWER"/);
+  assert.match(defaultCsv, /"","","30 FT","Cable-a","MAKER SPEC","1","3\/C","SOURCE","LOAD","POWER"/);
   assert.match(defaultCsv, /"","","\*","Cable-a"/);
 
   context.exportConduitCableCsv({
@@ -175,10 +176,39 @@ test("custom export reorders existing rows without changing the default or CSV s
     columns: [{ field: "cable_number", heading: "=Cable" }, { field: "conduit_number" }, { field: "length" }],
   });
   assert.equal(downloads[1][0], "Conduit Cable Schedule - Client.csv");
-  assert.match(downloads[1][1], /^﻿"'=Cable","CONDUIT #","CONDUIT \/ CABLE LENGTH"/);
-  assert.match(downloads[1][1], /"","P1","10"\r\n"Cable-a","","30"\r\n\r\n"","P2","20"\r\n"Cable-a","","\*"/);
+  assert.match(downloads[1][1], /^﻿"'=Cable","CONDUIT NUMBER","CONDUIT \/ CABLE LENGTH"/);
+  assert.match(downloads[1][1], /"","P1","10"\r\n"Cable-a","","30 FT"\r\n\r\n"","P2","20"\r\n"Cable-a","","\*"/);
   context.exportConduitCableCsv();
   assert.equal(downloads[2][1], defaultCsv);
+});
+
+test("cable lengths include FT in schedule CSV and printed rows without changing missing or repeated values", () => {
+  const context = createContext();
+  const cables = [
+    { id: "c1", number: "C1", length: 0 },
+    { id: "c2", number: "C2", length: 125.567 },
+    { id: "c3", number: "C3", length: null },
+  ];
+  context.state = {
+    cables,
+    conduits: [
+      { number: "P1", length: 10, cableIds: ["c1", "c2", "c3"] },
+      { number: "P2", length: 20, cableIds: ["c2"] },
+    ],
+  };
+  assert.deepEqual(plain(context.cableExportRows()).slice(1).map((row) => row[1]), ["0 FT", "125.567 FT", null]);
+  const rows = plain(context.formattedConduitCableRows());
+  assert.deepEqual(rows.slice(1).map((row) => row?.[2] ?? null), [10, "0 FT", "125.567 FT", "TBD", null, 20, "*"]);
+  context.renderReportPrintHeader = () => "";
+  context.escapeHtml = (value) => String(value);
+  vm.runInContext(section("function renderConduitCablePrint(", "\n/**"), context);
+  const html = context.renderConduitCablePrint();
+  assert.match(html, /<td>0 FT<\/td>/);
+  assert.match(html, /<td>125\.567 FT<\/td>/);
+  assert.match(html, /<td>10 ft<\/td>/);
+  assert.match(html, /<td>TBD<\/td>/);
+  assert.match(html, /<td>\*<\/td>/);
+  assert.equal(cables[1].length, 125.567);
 });
 
 test("conduit cable exports join manufacturer and spec without a hyphen separator", () => {

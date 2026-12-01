@@ -188,9 +188,9 @@ test("voltage drop table displays and sorts scheduled cable lengths", () => {
 
   const html = context.renderVoltageDrop();
   assert.match(html, /data-sort-column="specType"[^>]*>Spec Type<\/th><th[^>]*data-sort-column="length"[^>]*>Cable<br>Length ▲<\/th><th[^>]*data-sort-column="material"/);
-  assert.match(html, /<td class="primary-cell">P3, P4<\/td>\s*<td>1\/C<\/td>\s*<td>45\.5 ft<\/td>/);
+  assert.match(html, /<td class="primary-cell">P3, P4<\/td>\s*<td>1\/C<\/td>\s*<td>45\.5 FT<\/td>/);
   assert.match(html, /<td class="primary-cell">P2<\/td>\s*<td>1\/C<\/td>\s*<td><span class="tag tbd">TBD<\/span><\/td>/);
-  assert.match(html, /<td class="primary-cell">P5<\/td>\s*<td>1\/C<\/td>\s*<td>0 ft<\/td>/);
+  assert.match(html, /<td class="primary-cell">P5<\/td>\s*<td>1\/C<\/td>\s*<td>0 FT<\/td>/);
   assert.deepEqual(Array.from(context.sortVoltageDropRows(groups, "length", "desc"), (group) => group[0].id),
     ["long", "parallel-1", "missing", "zero"]);
 });
@@ -223,11 +223,11 @@ test("voltage drop CSV, print, and master reports include cable length after spe
 
   const exported = context.voltageDropExportRows();
   assert.deepEqual(Array.from(exported[0]).slice(0, 4), ["Cable Numbers", "Spec Type", "Cable Length (ft)", "Cable Material"]);
-  assert.deepEqual(Array.from(exported.slice(1), (row) => row[2]), [125.5, 0, ""]);
+  assert.deepEqual(Array.from(exported.slice(1), (row) => row[2]), ["125.5 FT", "0 FT", ""]);
   for (const html of [context.renderVoltageDropPrint(), context.renderMasterReport()]) {
     assert.match(html, /<th>SPEC<br>TYPE<\/th><th>CABLE LENGTH<br>\(FT\)<\/th><th>CABLE<br>MATERIAL<\/th>/);
-    assert.match(html, /<td>P1<\/td>\s*<td>1\/C<\/td>\s*<td>125\.5 ft<\/td>\s*<td>Copper<\/td>/);
-    assert.match(html, /<td>P2<\/td>\s*<td>1\/C<\/td>\s*<td>0 ft<\/td>/);
+    assert.match(html, /<td>P1<\/td>\s*<td>1\/C<\/td>\s*<td>125\.5 FT<\/td>\s*<td>Copper<\/td>/);
+    assert.match(html, /<td>P2<\/td>\s*<td>1\/C<\/td>\s*<td>0 FT<\/td>/);
     assert.match(html, /<td>P3<\/td>\s*<td>1\/C<\/td>\s*<td><span class="tag tbd">TBD<\/span><\/td>/);
   }
   context.voltageDropReportData = () => [];

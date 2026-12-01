@@ -208,6 +208,7 @@ tbody tr:hover { background: #fcfcfd; }
 .settings-submit { display: flex; justify-content: flex-end; margin-top: 18px; }
 .nec-reference-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .section-title-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.settings-style-actions { display: flex; gap: 8px; }
 .section-title-row .button { min-height: 32px; padding: 0 10px; font-size: 10px; }
 .section-title-row .button svg { width: 14px; height: 14px; }
 .settings-list { padding: 0 20px; }
@@ -288,6 +289,17 @@ tbody tr:hover { background: #fcfcfd; }
 .nec-reference-table tbody th, .nec-reference-table tbody td { vertical-align: middle; }
 .nec-reference-table tbody th { border-top: 1px solid var(--line); color: #435064; font-size: 11px; letter-spacing: normal; text-transform: none; white-space: nowrap; }
 .nec-reference-actions { display: flex; justify-content: flex-end; padding: 16px 22px; border-top: 1px solid var(--line); }
+.style-help-modal { display: flex; flex-direction: column; width: min(100%, 950px); overflow: hidden; }
+.style-help-content { min-height: 0; overflow: auto; padding: 8px 22px 22px; font-size: 12px; line-height: 1.55; }
+.style-help-content h3 { margin: 20px 0 8px; font-size: 14px; }
+.style-help-content h4 { margin: 18px 0 4px; font-size: 12px; }
+.style-help-content p { margin: 6px 0 10px; }
+.style-help-content ol, .style-help-content ul { padding-left: 22px; }
+.style-help-content li { margin: 5px 0; }
+.style-help-content pre { overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 12px; background: var(--canvas); }
+.style-help-table th { white-space: normal; }
+.style-help-table td { white-space: normal; overflow-wrap: anywhere; }
+.style-help-table td:first-child { white-space: nowrap; }
 .modal-form .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .modal-form .form-grid.conduit-raceway-fields { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .modal-form .form-grid.cable-electrical-fields { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); }

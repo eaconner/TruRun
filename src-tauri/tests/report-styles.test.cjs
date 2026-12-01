@@ -46,6 +46,34 @@ function createContext() {
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
+test("style help shows a valid example and documents every export field and heading", () => {
+  const context = createContext();
+  let focused = false;
+  context.modalRoot = { innerHTML: "", querySelector: () => ({ focus: () => { focused = true; } }) };
+  vm.runInContext(section("function escapeHtml(", "\n/**"), context);
+  vm.runInContext(section("function openConduitCableStyleHelp(", "\n/**"), context);
+  context.openConduitCableStyleHelp();
+  const html = context.modalRoot.innerHTML;
+  assert.ok(focused);
+  assert.match(html, /role="dialog" aria-modal="true" aria-labelledby="modal-title"/);
+  assert.match(html, /data-action="close-modal"/);
+  assert.match(source, /data-action="show-conduit-cable-style-help"/);
+  assert.match(source, /action === "show-conduit-cable-style-help"\) return openConduitCableStyleHelp\(\)/);
+
+  const example = html.match(/<pre><code>([\s\S]*?)<\/code><\/pre>/)[1]
+    .replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  assert.equal(context.validateConduitCableStyles([JSON.parse(example)]).length, 1);
+  const columns = plain(vm.runInContext("[...CONDUIT_CABLE_COLUMNS, ...CONDUIT_CABLE_EXTRA_COLUMNS].map(({ field, heading }) => ({ field, heading }))", context));
+  const rows = [...html.matchAll(/<tr><td><code>([^<]+)<\/code><\/td><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)];
+  assert.equal(rows.length, columns.length);
+  for (const { field, heading } of columns) {
+    const row = rows.find((match) => match[1] === field);
+    assert.ok(row, `Missing help for ${field}`);
+    assert.equal(row[2], heading.toUpperCase());
+    assert.ok(row[3].trim(), `Missing description for ${field}`);
+  }
+});
+
 test("export menu groups formats and rebuilds a separate custom export list", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   const row = html.match(/<div class="export-row"><span class="export-name">Conduit Cable Schedule<\/span>[\s\S]*?<\/div><\/div>/);

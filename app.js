@@ -1791,7 +1791,7 @@ function renderSettings() {
         ${equipmentLocations.length ? renderPaginationControls("equipment", equipmentLocations.length) : ""}
       </section>
       <section class="content-card settings-section">
-        <div class="card-heading section-title-row"><div><h2>Conduit Cable CSV Styles <span class="tag neutral">${settings.conduitCableStyles.length}</span></h2><p>Custom column layouts saved with this project</p></div><button class="button button-secondary" data-action="import-conduit-cable-style"><span class="mdi mdi-plus" aria-hidden="true"></span>Import Style</button></div>
+        <div class="card-heading section-title-row"><div><h2>Conduit Cable CSV Styles <span class="tag neutral">${settings.conduitCableStyles.length}</span></h2><p>Custom column layouts saved with this project</p></div><div class="settings-style-actions"><button type="button" class="button button-secondary" data-action="show-conduit-cable-style-help">Style Help</button><button type="button" class="button button-secondary" data-action="import-conduit-cable-style"><span class="mdi mdi-plus" aria-hidden="true"></span>Import Style</button></div></div>
         <div class="settings-list">${settings.conduitCableStyles.length ? settings.conduitCableStyles.map((style) => `<div class="settings-list-row"><div class="settings-item-main"><strong>${escapeHtml(style.name)}</strong><small>${style.columns.length} ${style.columns.length === 1 ? "column" : "columns"}</small></div><div class="table-actions"><button class="icon-button delete" data-action="delete-conduit-cable-style" data-id="${escapeHtml(style.name)}" aria-label="Delete ${escapeHtml(style.name)} style"><span class="mdi mdi-delete-outline" aria-hidden="true"></span></button></div></div>`).join("") : `<div class="settings-empty">No custom styles yet. Import a JSON style to add it to the Export menu.</div>`}</div>
       </section>
       <section class="content-card settings-section">
@@ -1975,6 +1975,94 @@ function openNecReferenceTable(kind) {
   modalRoot.innerHTML = `<div class="modal-backdrop"><section class="modal nec-reference-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
     <div class="modal-header"><div><h2 id="modal-title">${escapeHtml(title)}</h2><p>${escapeHtml(subtitle)} These are the application's supplied lookup values, not complete NEC tables.</p></div></div>
     <div class="nec-reference-table-wrap"><table class="nec-reference-table"><thead><tr>${headers.map((header) => `<th scope="col">${header}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((value, index) => index === 0 ? `<th scope="row">${escapeHtml(value)}</th>` : `<td>${value == null ? "—" : escapeHtml(value)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <div class="nec-reference-actions"><button type="button" class="button button-secondary" data-action="close-modal">Close</button></div>
+  </section></div>`;
+  modalRoot.querySelector(".modal").focus();
+}
+
+function openConduitCableStyleHelp() {
+  const descriptions = {
+    conduit_number: "Conduit number, on conduit rows",
+    conduit_size: "Conduit size, on conduit rows",
+    length: "Conduit or cable length in feet",
+    cable_number: "Cable number, on cable rows",
+    cable_manufacturer: "Manufacturer and specification number, on cable rows",
+    cable_quantity: "Cable quantity, on cable rows",
+    cable_type: "Cable specification type, on cable rows",
+    routing_from: "Starting location for the conduit or cable",
+    routing_to: "Ending location for the conduit or cable",
+    purpose: "Conduit routing on conduit rows; cable purpose on cable rows",
+    cable_voltage: "System voltage",
+    cable_load_amps: "Load in amperes",
+    cable_phase: "Single or three phase",
+    cable_rating: "Cable temperature rating",
+    cable_parallel_sets: "Number of cables in the parallel set",
+    cable_parallel_set_index: "Cable position in the set; 1 for a single cable",
+    cable_spec_size: "Conductor size",
+    cable_spec_count: "Number of conductors or pairs",
+    cable_spec_construction: "Whether the count describes conductors or pairs",
+    cable_material: "Conductor material",
+    cable_diameter: "Cable outside diameter in inches",
+    cable_net_weight: "Cable weight per 1,000 feet",
+    cable_manufacturer_name: "Manufacturer only",
+    cable_spec_number: "Manufacturer's specification number only",
+    cable_ampacity: "Calculated or overridden ampacity in amperes",
+    cable_ampacity_overhead: "Ampacity minus load, in amperes",
+    cable_voltage_drop_percent: "Calculated voltage drop percentage",
+    cable_voltage_drop_note: "Calculation status, missing inputs, or estimate note",
+    conduit_raceway_type: "Raceway type, such as EMT or RMC",
+    conduit_internal_area: "Internal area in square inches",
+    conduit_fill_condition: "Standard raceway or nipple",
+    conduit_nipple_length: "Nipple length in inches, when applicable",
+    conduit_fill_percent: "Calculated fill percentage",
+    conduit_fill_limit_percent: "Allowed fill percentage",
+    conduit_fill_status: "Pass, fail, needs data, or no cables",
+    conduit_fill_reason: "Explanation of the fill status",
+    project_name: "Project name",
+    client_name: "Client name",
+    client_project_number: "Client project number",
+    internal_project_number: "Internal project number",
+    project_revision: "Revision",
+    project_designer: "Designer",
+  };
+  const groups = [
+    ["Schedule fields", "Values appear on the applicable conduit or cable rows.", CONDUIT_CABLE_COLUMNS],
+    ["Cable fields", "These values appear on cable rows only.", CONDUIT_CABLE_EXTRA_COLUMNS.filter((column) => column.field.startsWith("cable_"))],
+    ["Conduit fields", "These values appear on conduit rows only.", CONDUIT_CABLE_EXTRA_COLUMNS.filter((column) => column.field.startsWith("conduit_"))],
+    ["Project fields", "These values appear on both conduit and cable rows.", CONDUIT_CABLE_EXTRA_COLUMNS.filter((column) => !column.field.startsWith("cable_") && !column.field.startsWith("conduit_"))],
+  ];
+  const example = {
+    name: "Client Example",
+    columns: [
+      { field: "cable_number", heading: "Cable ID" },
+      { field: "conduit_number", heading: "Conduit" },
+      { field: "purpose" },
+    ],
+  };
+  modalRoot.innerHTML = `<div class="modal-backdrop"><section class="modal style-help-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+    <div class="modal-header"><div><h2 id="modal-title">Conduit Cable CSV Style Help</h2><p>Create a project-specific column layout for custom CSV exports.</p></div></div>
+    <div class="style-help-content">
+      <h3>Create and use a style</h3>
+      <ol>
+        <li>Copy the example below into a plain-text editor, edit it for your needs, and save it as a <code>.json</code> file.</li>
+        <li>In Settings, select <strong>Import Style</strong> under Conduit Cable CSV Styles and choose the JSON file.</li>
+        <li>Open <strong>Export</strong> and select the named style under Custom Exports. The default export remains unchanged.</li>
+        <li>Save the project as a <code>.ccs</code> file to keep its styles. Styles are project-specific; import them into other projects separately, or open a project that contains them. Delete unwanted styles in Settings.</li>
+      </ol>
+      <h3>JSON format</h3>
+      <pre><code>${escapeHtml(JSON.stringify(example, null, 2))}</code></pre>
+      <ul>
+        <li><code>name</code> must be non-empty and unique in the project, ignoring case. It appears in the Export menu.</li>
+        <li><code>columns</code> must be a non-empty array. Its order determines CSV column order; fields can be omitted or repeated.</li>
+        <li>Each column needs a case-sensitive <code>field</code> listed below. An optional <code>heading</code> must be non-empty and is exported exactly as written; otherwise the uppercase default heading is used.</li>
+        <li>Use valid JSON with double quotes and no trailing commas. Unknown fields, properties, and invalid or duplicate names are rejected.</li>
+      </ul>
+      <h3>Export behavior</h3>
+      <p>Styles change columns and headings only. Each conduit row is followed by its assigned cable rows, with blank rows between conduit groups. Fields that do not apply to a row are empty. Missing lengths are <code>TBD</code>; repeated cable lengths are <code>*</code>. Cable lengths include <code> FT</code>. Text is uppercase except cable numbers; CSV escaping and spreadsheet formula protection also apply.</p>
+      <p>Calculated percentages are rounded to four decimal places; unavailable inputs and results are empty, not zero. Ampacity and voltage drop use the Voltage Drop report's parallel-set calculations and appear on each cable row. Multiconductor and pair voltage drops are estimates: include <code>cable_voltage_drop_note</code> for qualifications and missing-input details.</p>
+      <h3>Available fields</h3>
+      ${groups.map(([title, note, columns]) => `<section><h4>${escapeHtml(title)}</h4><p>${escapeHtml(note)}</p><table class="style-help-table"><thead><tr><th scope="col">Field</th><th scope="col">Default heading</th><th scope="col">Contents</th></tr></thead><tbody>${columns.map((column) => `<tr><td><code>${escapeHtml(column.field)}</code></td><td>${escapeHtml(column.heading.toUpperCase())}</td><td>${escapeHtml(descriptions[column.field])}</td></tr>`).join("")}</tbody></table></section>`).join("")}
+    </div>
     <div class="nec-reference-actions"><button type="button" class="button button-secondary" data-action="close-modal">Close</button></div>
   </section></div>`;
   modalRoot.querySelector(".modal").focus();
@@ -2989,6 +3077,7 @@ function handleAction(action, id, fieldName) {
   if (action === "new-project") return startNewProject();
   if (action === "close-modal") return closeModal();
   if (action === "show-nec-reference") return openNecReferenceTable(id);
+  if (action === "show-conduit-cable-style-help") return openConduitCableStyleHelp();
   if (action === "check-lengths") {
     const search = document.querySelector("#cable-search")?.value;
     const scrollLeft = document.querySelector(".cable-schedule-table")?.closest(".table-wrap").scrollLeft;

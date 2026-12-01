@@ -372,7 +372,7 @@ test("BOM screen, print, and master reports show grouped totals in material orde
     const cableRows = html.match(/<h2>Cable Materials<\/h2>[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/);
     const conduitRows = html.match(/<h2>Conduit Materials<\/h2>[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/);
     assert.ok(cableRows && conduitRows);
-    assert.match(cableRows[1], /Acme<\/td><td>Z2<\/td><td>30 ft \+ <span class="tag tbd">TBD<\/span>[\s\S]*Acme<\/td><td>Z10<\/td>[\s\S]*Acme Cable<\/td><td>A1<\/td>/);
-    assert.match(conduitRows[1], /1\/2"<\/td><td>Steel<\/td><td>30 ft<\/td>[\s\S]*3\/4"<\/td><td>Steel<\/td><td>0 ft<\/td>[\s\S]*4"<\/td><td>Steel<\/td><td>40 ft<\/td>/);
+    assert.match(cableRows[1], /Acme<\/td><td>Z2<\/td><td>30 FT \+ <span class="tag tbd">TBD<\/span>[\s\S]*Acme<\/td><td>Z10<\/td>[\s\S]*Acme Cable<\/td><td>A1<\/td>/);
+    assert.match(conduitRows[1], /1\/2"<\/td><td>Steel<\/td><td>30 FT<\/td>[\s\S]*3\/4"<\/td><td>Steel<\/td><td>0 FT<\/td>[\s\S]*4"<\/td><td>Steel<\/td><td>40 FT<\/td>/);
   }
 });

@@ -831,7 +831,7 @@ test("conduit fill CSV and print reports include every conduit and its fill resu
   context.state.conduits.push(missing);
   const csv = context.conduitFillExportRows();
   assert.equal(csv.length, context.state.conduits.length + 1);
-  assert.deepEqual(Array.from(csv[0]), ["Conduit Number", "Raceway Type", "Size", "NEC Fill Status", "Fill Used (%)", "Fill Allowed (%)", "Fill Details", "Conduit Length (ft)", "From Location", "To Location", "Assigned Cable Numbers"]);
+  assert.deepEqual(Array.from(csv[0]), ["Conduit Number", "Raceway Type", "Size", "NEC Fill Status", "Fill Used (%)", "Fill Allowed (%)", "Fill Details", "Conduit Length (FT)", "From Location", "To Location", "Assigned Cable Numbers"]);
   const findRow = (number) => Array.from(csv.find((row) => row[0] === number));
   assert.deepEqual(findRow("P1007").slice(3, 6), ["Fail", 133.9, 53]);
   assert.deepEqual(findRow(context.state.conduits.find((item) => item.id === "conduit-spare").number).slice(3, 6), ["No cables", "", ""]);

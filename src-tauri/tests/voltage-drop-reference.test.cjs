@@ -285,7 +285,7 @@ test("voltage drop CSV, print, and master reports include cable length after spe
   ].join("\n"), context);
 
   const exported = context.voltageDropExportRows();
-  assert.deepEqual(Array.from(exported[0]).slice(0, 4), ["Cable Numbers", "Spec Type", "Cable Length (ft)", "Cable Material"]);
+  assert.deepEqual(Array.from(exported[0]).slice(0, 4), ["Cable Numbers", "Spec Type", "Cable Length (FT)", "Cable Material"]);
   assert.deepEqual(Array.from(exported.slice(1), (row) => row[2]), ["125.5 FT", "0 FT", ""]);
   for (const html of [context.renderVoltageDropPrint(), context.renderMasterReport()]) {
     assert.match(html, /<th>SPEC<br>TYPE<\/th><th>CABLE LENGTH<br>\(FT\)<\/th><th>CABLE<br>MATERIAL<\/th>/);

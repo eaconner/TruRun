@@ -156,7 +156,7 @@ test("conduit cable print formats only numeric lengths with feet in standalone a
   vm.runInContext(section("function renderMasterReport(", "\n/**"), context);
   for (const html of [context.renderConduitCablePrint(), context.renderMasterReport()]) {
     assert.match(html, /<th>CONDUIT<br>\/ CABLE<br>LENGTH<\/th>/);
-    assert.match(html, /<td>0 ft<\/td>/);
+    assert.match(html, /<td>0 FT<\/td>/);
     assert.match(html, /<td>25\.5 FT<\/td>/);
     assert.match(html, /<td>\*<\/td>/);
     assert.match(html, /<td>TBD<\/td><td><\/td>/);
@@ -233,7 +233,7 @@ test("cable lengths include FT in schedule CSV and printed rows without changing
   const html = context.renderConduitCablePrint();
   assert.match(html, /<td>0 FT<\/td>/);
   assert.match(html, /<td>125\.567 FT<\/td>/);
-  assert.match(html, /<td>10 ft<\/td>/);
+  assert.match(html, /<td>10 FT<\/td>/);
   assert.match(html, /<td>TBD<\/td>/);
   assert.match(html, /<td>\*<\/td>/);
   assert.equal(cables[1].length, 125.567);

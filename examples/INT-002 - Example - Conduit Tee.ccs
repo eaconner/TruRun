@@ -20,6 +20,7 @@
       "cableTypes": 25,
       "equipment": 25
     },
+    "conduitCableStyles": [],
     "cableTypes": [
       {
         "id": "5ce0c809-058e-4769-b894-3b07778a930d",
@@ -91,7 +92,7 @@
       "fromLocationId": "434d20a3-93d6-438e-9fe2-c22161a09eca",
       "toLocationId": "20e43d12-6720-4e3a-b0d5-3b47251f0ece",
       "purpose": "480V, 3PH, 3W",
-      "voltage": "480",
+      "voltage": 480,
       "loadAmps": 15,
       "cableRating": "60",
       "phase": "Three"
@@ -104,7 +105,7 @@
       "fromLocationId": "6f2b79dc-e3a3-4e21-a360-bf639136700c",
       "toLocationId": "62fdc216-671a-4f81-aa00-2f39bc014797",
       "purpose": "480V, 3PH, 3W",
-      "voltage": "480",
+      "voltage": 480,
       "loadAmps": 18,
       "cableRating": "60",
       "phase": "Three"
@@ -117,7 +118,7 @@
       "fromLocationId": "4b2334b7-aa3b-4310-9abd-2d7f53e5d7ac",
       "toLocationId": "859484b0-dde5-47d0-b718-0542e8f5ddf9",
       "purpose": "480V, 3PH, 3W",
-      "voltage": "480",
+      "voltage": 480,
       "loadAmps": 15,
       "cableRating": "60",
       "phase": "Three"
@@ -203,6 +204,6 @@
       ]
     }
   ],
-  "exportedAt": "2026-11-28T14:23:08.858Z",
+  "exportedAt": "2026-12-01T15:08:05.740Z",
   "formatVersion": 1
 }

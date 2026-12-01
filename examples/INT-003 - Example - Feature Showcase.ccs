@@ -201,7 +201,7 @@
       "fromLocationId": "loc-swgr",
       "toLocationId": "loc-mcc",
       "purpose": "Demo: parallel feeder",
-      "voltage": "480",
+      "voltage": 480,
       "loadAmps": 240,
       "cableRating": "75",
       "phase": "Three",
@@ -216,7 +216,7 @@
       "fromLocationId": "loc-swgr",
       "toLocationId": "loc-mcc",
       "purpose": "Demo: parallel feeder",
-      "voltage": "480",
+      "voltage": 480,
       "loadAmps": 240,
       "cableRating": "75",
       "phase": "Three",
@@ -231,7 +231,7 @@
       "fromLocationId": "loc-mcc",
       "toLocationId": "loc-pump",
       "purpose": "Demo: pump motor via tee",
-      "voltage": "480",
+      "voltage": 480,
       "loadAmps": 28,
       "cableRating": "75",
       "phase": "Three"
@@ -244,7 +244,7 @@
       "fromLocationId": "loc-mcc",
       "toLocationId": "loc-panel",
       "purpose": "Demo: control circuit with voltage-drop warning",
-      "voltage": "120",
+      "voltage": 120,
       "loadAmps": 12,
       "cableRating": "75",
       "phase": "Single"
@@ -257,7 +257,7 @@
       "fromLocationId": "loc-panel",
       "toLocationId": "loc-outlet",
       "purpose": "Demo: control circuit through cable tray",
-      "voltage": "120",
+      "voltage": 120,
       "loadAmps": 1,
       "cableRating": "75",
       "phase": "Single"
@@ -270,7 +270,7 @@
       "fromLocationId": "loc-panel",
       "toLocationId": "loc-sensor",
       "purpose": "Demo: transmitter signal via cable tray; electrical inputs intentionally blank",
-      "voltage": "",
+      "voltage": null,
       "loadAmps": null,
       "cableRating": "",
       "phase": ""
@@ -283,7 +283,7 @@
       "fromLocationId": "loc-lights",
       "toLocationId": "loc-outlet",
       "purpose": "Demo: single-phase lighting",
-      "voltage": "120",
+      "voltage": 120,
       "loadAmps": 8,
       "cableRating": "90",
       "phase": "Single"
@@ -296,7 +296,7 @@
       "fromLocationId": "loc-panel",
       "toLocationId": "loc-outlet",
       "purpose": "DEMO WARNING: intentionally short cable and overfilled conduit",
-      "voltage": "240",
+      "voltage": 240,
       "loadAmps": 15,
       "cableRating": "60",
       "phase": "Single"
@@ -468,6 +468,6 @@
       "cableIds": []
     }
   ],
-  "exportedAt": "2026-11-29T14:16:35.097Z",
+  "exportedAt": "2026-12-01T15:08:22.590Z",
   "formatVersion": 1
 }

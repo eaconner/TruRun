@@ -383,7 +383,7 @@ function hasScheduledLength(value) {
  * @param {number} value - Length value in feet
  * @returns {string} HTML string with formatted length or TBD tag
  */
-function renderScheduledLength(value, unit = "ft") {
+function renderScheduledLength(value, unit = "FT") {
   return hasScheduledLength(value) ? `${formatNumber(value)} ${unit}` : `<span class="tag tbd">TBD</span>`;
 }
 
@@ -425,8 +425,8 @@ function renderLengthTotal(records) {
   const missingCount = records.filter((record) => !hasScheduledLength(record.length)).length;
   const knownLength = sumScheduledLengths(records);
   return missingCount
-    ? `${knownLength ? `${formatNumber(knownLength)} ft + ` : ""}<span class="tag tbd">TBD</span>`
-    : `${formatNumber(knownLength)} ft`;
+    ? `${knownLength ? `${formatNumber(knownLength)} FT + ` : ""}<span class="tag tbd">TBD</span>`
+    : `${formatNumber(knownLength)} FT`;
 }
 
 // --- Table sorting helpers ---
@@ -1035,7 +1035,7 @@ function conduitFillReportData() {
 
 function conduitFillExportRows() {
   return [
-    ["Conduit Number", "Raceway Type", "Size", "NEC Fill Status", "Fill Used (%)", "Fill Allowed (%)", "Fill Details", "Conduit Length (ft)", "From Location", "To Location", "Assigned Cable Numbers"],
+    ["Conduit Number", "Raceway Type", "Size", "NEC Fill Status", "Fill Used (%)", "Fill Allowed (%)", "Fill Details", "Conduit Length (FT)", "From Location", "To Location", "Assigned Cable Numbers"],
     ...conduitFillReportData().map(({ conduit, analysis, raceway, cables }) => [
       conduit.number, raceway, conduit.size || "", analysis.label,
       analysis.fillPercent == null ? "" : Number(analysis.fillPercent.toFixed(1)),
@@ -1070,9 +1070,9 @@ function renderDashboard() {
     </div>
     <div class="overview-grid">
       <article class="metric-card"><div class="metric-top">Total Cables <span class="metric-icon"><span class="mdi mdi-cable-data" aria-hidden="true"></span></span></div><div class="metric-value">${state.cables.length}</div><div class="metric-sub">Across the project schedule</div></article>
-      <article class="metric-card"><div class="metric-top">Total Cable Length <span class="metric-icon"><span class="mdi mdi-ruler" aria-hidden="true"></span></span></div><div class="metric-value">${hasDefinedCableLength ? `${formatNumber(cableLength)}<span style="font-size:13px;font-weight:500;letter-spacing:0"> ft</span>` : "TBD"}</div><div class="metric-sub">${hasDefinedCableLength && missingCableLengthCount ? `<span class="metric-warning"><span class="mdi mdi-alert-outline" aria-hidden="true"></span> ${missingCableLengthCount} cable ${missingCableLengthCount === 1 ? "length" : "lengths"} not set</span>` : hasDefinedCableLength ? "Combined cable footage" : "No cable lengths defined"}</div></article>
+      <article class="metric-card"><div class="metric-top">Total Cable Length <span class="metric-icon"><span class="mdi mdi-ruler" aria-hidden="true"></span></span></div><div class="metric-value">${hasDefinedCableLength ? `${formatNumber(cableLength)}<span style="font-size:13px;font-weight:500;letter-spacing:0"> FT</span>` : "TBD"}</div><div class="metric-sub">${hasDefinedCableLength && missingCableLengthCount ? `<span class="metric-warning"><span class="mdi mdi-alert-outline" aria-hidden="true"></span> ${missingCableLengthCount} cable ${missingCableLengthCount === 1 ? "length" : "lengths"} not set</span>` : hasDefinedCableLength ? "Combined cable footage" : "No cable lengths defined"}</div></article>
       <article class="metric-card"><div class="metric-top">Total Conduits <span class="metric-icon"><span class="mdi mdi-pipe" aria-hidden="true"></span></span></div><div class="metric-value">${state.conduits.length}</div><div class="metric-sub">With ${state.conduits.reduce((sum, conduit) => sum + conduit.cableIds.length, 0)} cable assignments</div></article>
-      <article class="metric-card"><div class="metric-top">Total Conduit Length <span class="metric-icon"><span class="mdi mdi-ruler" aria-hidden="true"></span></span></div><div class="metric-value">${hasDefinedConduitLength ? `${formatNumber(conduitLength)}<span style="font-size:13px;font-weight:500;letter-spacing:0"> ft</span>` : "TBD"}</div><div class="metric-sub">${hasDefinedConduitLength && missingConduitLengthCount ? `<span class="metric-warning"><span class="mdi mdi-alert-outline" aria-hidden="true"></span> ${missingConduitLengthCount} conduit ${missingConduitLengthCount === 1 ? "length" : "lengths"} not set</span>` : hasDefinedConduitLength ? "Combined conduit footage" : "No conduit lengths defined"}</div></article>
+      <article class="metric-card"><div class="metric-top">Total Conduit Length <span class="metric-icon"><span class="mdi mdi-ruler" aria-hidden="true"></span></span></div><div class="metric-value">${hasDefinedConduitLength ? `${formatNumber(conduitLength)}<span style="font-size:13px;font-weight:500;letter-spacing:0"> FT</span>` : "TBD"}</div><div class="metric-sub">${hasDefinedConduitLength && missingConduitLengthCount ? `<span class="metric-warning"><span class="mdi mdi-alert-outline" aria-hidden="true"></span> ${missingConduitLengthCount} conduit ${missingConduitLengthCount === 1 ? "length" : "lengths"} not set</span>` : hasDefinedConduitLength ? "Combined conduit footage" : "No conduit lengths defined"}</div></article>
     </div>
     <section class="content-card" style="margin-bottom:18px">
       <div class="card-heading"><div><h2>Project Details</h2><p>Project identifiers and schedule ownership</p></div><button class="text-button" data-page="settings">Edit details →</button></div>
@@ -1461,7 +1461,7 @@ function voltageDropReportData() {
 
 function voltageDropExportRows() {
   return [
-    ["Cable Numbers", "Spec Type", "Cable Length (ft)", "Cable Material", "Voltage (V)", "Load (A)", "Cable Ampacity (A)", "Ampacity Overhead (A)", "Parallel Sets", "Cable Rating (°C)", "Phase", "Voltage Drop (%)"],
+    ["Cable Numbers", "Spec Type", "Cable Length (FT)", "Cable Material", "Voltage (V)", "Load (A)", "Cable Ampacity (A)", "Ampacity Overhead (A)", "Parallel Sets", "Cable Rating (°C)", "Phase", "Voltage Drop (%)"],
     ...voltageDropReportData().map((row) => [
       row.cableNumbers,
       row.type?.specType || "",
@@ -1688,13 +1688,13 @@ function renderBillOfMaterials() {
       </section>
       <section class="content-card bom-section">
         <div class="card-heading"><div><h2>Cable Materials</h2><p>Cable types used in this project</p></div></div>
-        ${usedCableTypes.length ? `<div class="table-wrap"><table class="wrapped-headers"><thead><tr><th>Spec Type</th><th>Mfr.</th><th>Spec Number</th><th>Total Length (ft)</th></tr></thead><tbody>${usedCableTypes.map(({ type, cables }) => {
+        ${usedCableTypes.length ? `<div class="table-wrap"><table class="wrapped-headers"><thead><tr><th>Spec Type</th><th>Mfr.</th><th>Spec Number</th><th>Total Length (FT)</th></tr></thead><tbody>${usedCableTypes.map(({ type, cables }) => {
           return `<tr><td>${escapeHtml(type?.specType || "—")}</td><td class="primary-cell">${escapeHtml(type?.manufacturer || "Cable type unavailable")}</td><td>${escapeHtml(type?.specNumber || "Specification unavailable")}</td><td>${renderLengthTotal(cables)}</td></tr>`;
         }).join("")}</tbody></table></div>` : `<div class="bom-empty">No cable types are currently used in the cable schedule.</div>`}
       </section>
       <section class="content-card bom-section">
         <div class="card-heading"><div><h2>Conduit Materials</h2><p>Conduit types and sizes used in this project</p></div></div>
-        ${usedConduitGroups.length ? `<div class="table-wrap"><table class="wrapped-headers"><thead><tr><th>Conduit size</th><th>Conduit type</th><th>Total Length (ft)</th></tr></thead><tbody>${usedConduitGroups.map(({ racewayType, size, conduits }) => {
+        ${usedConduitGroups.length ? `<div class="table-wrap"><table class="wrapped-headers"><thead><tr><th>Conduit size</th><th>Conduit type</th><th>Total Length (FT)</th></tr></thead><tbody>${usedConduitGroups.map(({ racewayType, size, conduits }) => {
           return `<tr><td class="primary-cell">${size === "TBD" ? `<span class="tag tbd">TBD</span>` : escapeHtml(size)}</td><td>${escapeHtml(racewayType)}</td><td>${renderLengthTotal(conduits)}</td></tr>`;
         }).join("")}</tbody></table></div>` : `<div class="bom-empty">No conduits are currently used in the conduit schedule.</div>`}
       </section>
@@ -2337,7 +2337,7 @@ function openCableForm(id, draft = {}, modalOptions = {}) {
   const phase = draft.phase ?? cable?.phase ?? "";
   const fields = `${setupNote}<div class="form-grid">
     ${numberField}${parallelNumbersField}
-    ${textField("length", "Cable length (ft)", draft.length ?? cable?.length ?? "", "e.g. 250", { type: "number", min: "0", step: "0.01", required: false, optional: true })}
+    ${textField("length", "Cable length (FT)", draft.length ?? cable?.length ?? "", "e.g. 250", { type: "number", min: "0", step: "0.01", required: false, optional: true })}
     <div class="field full"><label for="modal-cableTypeId">Cable type</label><div class="inline-select-action"><select id="modal-cableTypeId" name="cableTypeId" required>${options(state.settings.cableTypes.map((type) => ({ id: type.id, name: [type.specType, type.manufacturer, type.specNumber].filter(Boolean).join(" · ") })), cableTypeId)}</select><button class="button button-secondary" type="button" data-action="add-cable-type-inline">+ New type</button></div></div>
     ${routeLocationField("fromLocationId", "From location", draft.fromLocationId || cable?.fromLocationId, true)}
     ${routeLocationField("toLocationId", "To location", draft.toLocationId || cable?.toLocationId, true)}
@@ -2472,7 +2472,7 @@ function openConduitForm(id, draft = {}, modalOptions = {}) {
       ${textField("racewayArea", "Internal area (sq in)", draft.racewayArea ?? conduit?.racewayArea ?? "", "e.g. 0.864", { type: "number", min: "0.0001", step: "0.0001", required: false, optional: true })}
       <p class="section-description field full" data-raceway-area-note></p>
     </div>
-    ${textField("length", "Conduit length (ft)", draft.length ?? conduit?.length ?? "", "e.g. 120", { type: "number", min: "0", step: "0.01", required: false, optional: true })}
+    ${textField("length", "Conduit Length (FT)", draft.length ?? conduit?.length ?? "", "e.g. 120", { type: "number", min: "0", step: "0.01", required: false, optional: true })}
     ${selectField("fillCondition", "Fill condition", [
     { value: "standard", label: "Standard raceway" },
     { value: "nipple", label: "Nipple 24 in or shorter" },
@@ -3318,7 +3318,7 @@ function renderConduitCablePrint() {
         <thead><tr>${headers.map((header) => `<th>${(headerLines[header] || [header]).map(escapeHtml).join("<br>")}</th>`).join("")}</tr></thead>
         ${conduitGroups.map((group, index) => `
           <tbody class="conduit-cable-group">
-            ${group.map((row) => `<tr class="${row[0] !== null ? "conduit-cable-group-row" : "conduit-cable-entry-row"}">${row.map((cell, columnIndex) => `<td>${escapeHtml(columnIndex === 2 && typeof cell === "number" && Number.isFinite(cell) ? `${cell} ft` : cell ?? "")}</td>`).join("")}</tr>`).join("")}
+            ${group.map((row) => `<tr class="${row[0] !== null ? "conduit-cable-group-row" : "conduit-cable-entry-row"}">${row.map((cell, columnIndex) => `<td>${escapeHtml(columnIndex === 2 && typeof cell === "number" && Number.isFinite(cell) ? `${cell} FT` : cell ?? "")}</td>`).join("")}</tr>`).join("")}
             ${index < conduitGroups.length - 1 ? `<tr class="conduit-cable-spacer"><td colspan="${headers.length}"></td></tr>` : ""}
           </tbody>`).join("")}
       </table>
@@ -3358,13 +3358,13 @@ function renderBillOfMaterialsPrint() {
     ${renderReportPrintHeader("Bill of Materials")}
     <section class="bom-section">
       <div class="card-heading"><div><h2>Cable Materials</h2><p>Cable types used in this project</p></div></div>
-      ${usedCableTypes.length ? `<div class="table-wrap"><table class="wrapped-headers"><thead><tr><th>Spec Type</th><th>Mfr.</th><th>Spec Number</th><th>Total Length (ft)</th></tr></thead><tbody>${usedCableTypes.map(({ type, cables }) => {
+      ${usedCableTypes.length ? `<div class="table-wrap"><table class="wrapped-headers"><thead><tr><th>Spec Type</th><th>Mfr.</th><th>Spec Number</th><th>Total Length (FT)</th></tr></thead><tbody>${usedCableTypes.map(({ type, cables }) => {
         return `<tr><td>${escapeHtml(type?.specType || "—")}</td><td class="primary-cell">${escapeHtml(type?.manufacturer || "Cable type unavailable")}</td><td>${escapeHtml(type?.specNumber || "Specification unavailable")}</td><td>${renderLengthTotal(cables)}</td></tr>`;
       }).join("")}</tbody></table></div>` : `<div class="bom-empty">No cable types are currently used in the cable schedule.</div>`}
     </section>
     <section class="bom-section">
       <div class="card-heading"><div><h2>Conduit Materials</h2><p>Conduit types and sizes used in this project</p></div></div>
-      ${usedConduitGroups.length ? `<div class="table-wrap"><table class="wrapped-headers"><thead><tr><th>Conduit size</th><th>Conduit type</th><th>Total Length (ft)</th></tr></thead><tbody>${usedConduitGroups.map(({ racewayType, size, conduits }) => {
+      ${usedConduitGroups.length ? `<div class="table-wrap"><table class="wrapped-headers"><thead><tr><th>Conduit size</th><th>Conduit type</th><th>Total Length (FT)</th></tr></thead><tbody>${usedConduitGroups.map(({ racewayType, size, conduits }) => {
         return `<tr><td class="primary-cell">${size === "TBD" ? `<span class="tag tbd">TBD</span>` : escapeHtml(size)}</td><td>${escapeHtml(racewayType)}</td><td>${renderLengthTotal(conduits)}</td></tr>`;
       }).join("")}</tbody></table></div>` : `<div class="bom-empty">No conduits are currently used in the conduit schedule.</div>`}
     </section>
@@ -3581,7 +3581,7 @@ function cableExportRows() {
  */
 function conduitExportRows() {
   return [
-    ["Conduit Number", "Size", "Conduit Length (ft)", "From Location", "To Location", "Assigned Cable Numbers"],
+    ["Conduit Number", "Size", "Conduit Length (FT)", "From Location", "To Location", "Assigned Cable Numbers"],
     ...sortByNumber(state.conduits).map((conduit) => [conduit.number, conduit.size, conduit.length, locationName(conduit.fromLocationId), locationName(conduit.toLocationId), conduit.cableIds.map((id) => state.cables.find((cable) => cable.id === id)?.number).filter(Boolean).join("; ")]),
   ];
 }
@@ -3594,7 +3594,7 @@ function conduitExportRows() {
 function billOfMaterialsExportRows() {
   const { usedCableTypes, usedConduitGroups } = billOfMaterialsGroups();
   return [
-    ["Material Type", "Spec Type", "Manufacturer", "Spec Number", "Conduit Size", "Conduit Type", "Total Known Length (ft)", "Missing Length Count"],
+    ["Material Type", "Spec Type", "Manufacturer", "Spec Number", "Conduit Size", "Conduit Type", "Total Known Length (FT)", "Missing Length Count"],
     ...usedCableTypes.map(({ type, cables }) => [
       "Cable",
       type?.specType || "—",

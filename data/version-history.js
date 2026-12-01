@@ -165,4 +165,14 @@ const VERSION_HISTORY = [
     version: "2026.11.23",
     changes: ["Reworked print and pdf report styles for consistency between web and desktop apps."],
   },
+  {
+    version: "2026.11.24",
+    changes: [
+      "Added total conduit length to the Overview page and reorganized its summary cards.",
+      "Added a From / To route and voltage units to the Voltage Drop table.",
+      "Added an FT suffix to cable lengths in tables, CSV exports, and print/PDF reports.",
+      "Added a Settings help guide for creating and importing custom Conduit Cable Schedule CSV styles.",
+      "Removed the hyphen between cable manufacturer and specification in Conduit Cable Schedule exports.",
+    ],
+  },
 ];

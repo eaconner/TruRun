@@ -167,7 +167,7 @@ test("custom export reorders existing rows without changing the default or CSV s
   const defaultCsv = downloads[0][1];
   assert.match(defaultCsv, /^﻿"CONDUIT #","CONDUIT SIZE","CONDUIT \/ CABLE LENGTH","CABLE NUMBER"/);
   assert.match(defaultCsv, /"P1","1""","10","","","","","SOURCE","TEE","CONDUIT ROUTING"/);
-  assert.match(defaultCsv, /"","","30","Cable-a","MAKER - SPEC","1","3\/C","SOURCE","LOAD","POWER"/);
+  assert.match(defaultCsv, /"","","30","Cable-a","MAKER SPEC","1","3\/C","SOURCE","LOAD","POWER"/);
   assert.match(defaultCsv, /"","","\*","Cable-a"/);
 
   context.exportConduitCableCsv({
@@ -179,6 +179,38 @@ test("custom export reorders existing rows without changing the default or CSV s
   assert.match(downloads[1][1], /"","P1","10"\r\n"Cable-a","","30"\r\n\r\n"","P2","20"\r\n"Cable-a","","\*"/);
   context.exportConduitCableCsv();
   assert.equal(downloads[2][1], defaultCsv);
+});
+
+test("conduit cable exports join manufacturer and spec without a hyphen separator", () => {
+  const context = createContext();
+  const types = {
+    both: { manufacturer: "Maker-Co", specNumber: "Spec-1" },
+    manufacturer: { manufacturer: "Maker-Co" },
+    spec: { specNumber: "Spec-1" },
+  };
+  context.state = {
+    cables: Object.keys(types).concat("missing").map((id) => ({ id, number: id, cableTypeId: id })),
+    conduits: [{ number: "P1", cableIds: Object.keys(types).concat("missing") }],
+  };
+  context.cableType = (id) => types[id];
+  context.renderReportPrintHeader = () => "";
+  context.renderConduitFillPrint = () => "";
+  context.renderVoltageDropPrint = () => "";
+  context.renderBillOfMaterialsPrint = () => "";
+  context.escapeHtml = (value) => String(value);
+  vm.runInContext(section("function renderConduitCablePrint(", "\n/**"), context);
+  vm.runInContext(section("function renderMasterReport(", "\n/**"), context);
+
+  const values = plain(context.formattedConduitCableRows()).slice(2).map((row) => row[4]);
+  assert.deepEqual(values, ["MAKER-CO SPEC-1", "MAKER-CO", "CABLE TYPE UNAVAILABLE", "SPEC-1"]);
+  for (const html of [context.renderConduitCablePrint(), context.renderMasterReport()]) {
+    assert.match(html, /<td>MAKER-CO SPEC-1<\/td>/);
+    assert.doesNotMatch(html, /MAKER-CO - SPEC-1/);
+  }
+  const downloads = [];
+  context.download = (...args) => downloads.push(args);
+  context.exportConduitCableCsv({ name: "Manufacturer", columns: [{ field: "cable_manufacturer" }] });
+  assert.match(downloads[0][1], /"MAKER-CO SPEC-1"/);
 });
 
 test("custom fields export project, conduit, cable and parallel-set calculations on the correct rows", () => {

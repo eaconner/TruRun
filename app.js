@@ -3577,7 +3577,7 @@ function conduitCableExportRows(extraColumns = []) {
       .filter(Boolean));
     assignedCables.forEach((cable) => {
       const type = cableType(cable.cableTypeId);
-      const manufacturerAndSpec = [type?.manufacturer, type?.specNumber].filter(Boolean).join(" - ");
+      const manufacturerAndSpec = [type?.manufacturer, type?.specNumber].filter(Boolean).join(" ");
       const length = listedCableIds.has(cable.id)
         ? "*"
         : hasScheduledLength(cable.length) ? Number(cable.length) : "TBD";

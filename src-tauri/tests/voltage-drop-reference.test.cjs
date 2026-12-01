@@ -169,6 +169,7 @@ test("voltage drop table displays and sorts scheduled cable lengths", () => {
     paginateRows: (rows) => rows,
     renderPaginationControls: () => "",
     escapeHtml: (value) => String(value),
+    locationName: (id) => ({ source: "CP-1", load: "JB-1" })[id] || "Location removed",
     voltageDropStatusClass: () => "fill-pass",
     voltageDropRowData: (cables) => ({
       cable: cables[0], cableNumbers: cables.map((cable) => cable.number).join(", "),
@@ -187,12 +188,31 @@ test("voltage drop table displays and sorts scheduled cable lengths", () => {
   ].join("\n"), context);
 
   const html = context.renderVoltageDrop();
-  assert.match(html, /data-sort-column="specType"[^>]*>Spec Type<\/th><th[^>]*data-sort-column="length"[^>]*>Cable<br>Length ▲<\/th><th[^>]*data-sort-column="material"/);
+  assert.match(html, /data-sort-column="specType"[^>]*>Spec Type<\/th><th[^>]*data-sort-column="length"[^>]*>Cable<br>Length ▲<\/th><th>From \/ To<\/th><th[^>]*data-sort-column="material"/);
   assert.match(html, /<td class="primary-cell">P3, P4<\/td>\s*<td>1\/C<\/td>\s*<td>45\.5 FT<\/td>/);
   assert.match(html, /<td class="primary-cell">P2<\/td>\s*<td>1\/C<\/td>\s*<td><span class="tag tbd">TBD<\/span><\/td>/);
   assert.match(html, /<td class="primary-cell">P5<\/td>\s*<td>1\/C<\/td>\s*<td>0 FT<\/td>/);
   assert.deepEqual(Array.from(context.sortVoltageDropRows(groups, "length", "desc"), (group) => group[0].id),
     ["long", "parallel-1", "missing", "zero"]);
+});
+
+test("voltage drop rows show only the cable's from and to locations", () => {
+  const cable = { id: "c1", fromLocationId: "source", toLocationId: "load" };
+  const context = {
+    locationName: (id) => ({ source: "CP-1", load: "JB-1 <A>" })[id] || "Location removed",
+    renderScheduledLength: () => "TBD",
+    voltageDropRowData: () => ({
+      cable, cableNumbers: "C1", material: "Copper", voltage: "—", numericLoadAmps: null,
+      cableAmpacity: "—", overheadClass: "neutral", ampacityOverhead: null,
+      parallelSets: 1, rating: "—", phase: "—", voltageDrop: { percent: null },
+    }),
+  };
+  vm.createContext(context);
+  vm.runInContext(sourceBetween("function escapeHtml(", "\n/**"), context);
+  vm.runInContext(sourceBetween("function renderVoltageDropRow(", "\nfunction voltageDropRowData"), context);
+  assert.match(context.renderVoltageDropRow([cable]), /<td>CP-1 → JB-1 &lt;A&gt;<\/td>/);
+  cable.toLocationId = "missing";
+  assert.match(context.renderVoltageDropRow([cable]), /<td>CP-1 → Location removed<\/td>/);
 });
 
 test("voltage drop CSV, print, and master reports include cable length after spec type", () => {

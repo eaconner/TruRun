@@ -701,7 +701,7 @@ test("NEC edition defaults for new, saved, and imported projects without replaci
   assert.throws(() => context.validateBackupData({ settings: { necEdition: "invalid" }, cables: [], conduits: [] }), /unsupported NEC edition/);
 });
 
-test("example projects match the current project format and import unchanged", () => {
+test("example projects import with legacy voltage strings converted to numbers", () => {
   const context = backupContext();
   const defaults = vm.runInContext("emptyState().settings", context);
   for (const name of ["INT-001 - Example - First Test.ccs", "INT-002 - Example - Conduit Tee.ccs", "INT-003 - Example - Feature Showcase.ccs"]) {
@@ -709,7 +709,7 @@ test("example projects match the current project format and import unchanged", (
     const restored = context.validateBackupData(project);
     assert.deepEqual(JSON.parse(JSON.stringify(restored)), {
       settings: { conduitCableStyles: [], ...project.settings },
-      cables: project.cables,
+      cables: project.cables.map((cable) => ({ ...cable, voltage: cable.voltage ? Number(cable.voltage) : null })),
       conduits: project.conduits,
     }, name);
     assert.equal(project.formatVersion, 1);
@@ -721,6 +721,23 @@ test("example projects match the current project format and import unchanged", (
       assert.equal(Object.hasOwn(type, "customSpecType"), false);
     }
   }
+});
+
+test("saved and imported projects normalize legacy voltages without discarding invalid text", () => {
+  const context = backupContext();
+  const project = { settings: {}, cables: [
+    { id: "c1", number: "C1", voltage: "13800" },
+    { id: "c2", number: "C2", voltage: "" },
+    { id: "c3", number: "C3", voltage: "unknown" },
+  ], conduits: [] };
+  let saved = JSON.stringify(project);
+  context.localStorage = { getItem: () => saved, setItem: (key, value) => { saved = value; } };
+  const start = source.indexOf("function loadState()");
+  vm.runInContext(source.slice(start, source.indexOf("\n/**", start)), context);
+  for (const restored of [context.loadState(), context.validateBackupData(project)]) {
+    assert.deepEqual(Array.from(restored.cables, (cable) => cable.voltage), [13800, null, "unknown"]);
+  }
+  assert.deepEqual(JSON.parse(saved).cables.map((cable) => cable.voltage), [13800, null, "unknown"]);
 });
 
 test("feature showcase exercises routing, fill, voltage drop, length checks, and materials", () => {

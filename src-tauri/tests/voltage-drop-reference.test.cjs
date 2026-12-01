@@ -181,6 +181,7 @@ test("voltage drop table displays and sorts scheduled cable lengths", () => {
   };
   vm.createContext(context);
   vm.runInContext([
+    sourceBetween("function shiftVoltage(", "\nfunction normalizeCableVoltages"),
     sourceBetween("function formatNumber(", "\n/**\n * Sums all scheduled"),
     sourceBetween("function sortVoltageDropRows(", "\n// --- Notifications"),
     sourceBetween("function renderVoltageDrop()", "\n/**"),
@@ -208,11 +209,52 @@ test("voltage drop rows show only the cable's from and to locations", () => {
     }),
   };
   vm.createContext(context);
+  vm.runInContext(sourceBetween("function shiftVoltage(", "\nfunction normalizeCableVoltages"), context);
   vm.runInContext(sourceBetween("function escapeHtml(", "\n/**"), context);
   vm.runInContext(sourceBetween("function renderVoltageDropRow(", "\nfunction voltageDropRowData"), context);
   assert.match(context.renderVoltageDropRow([cable]), /<td>CP-1 → JB-1 &lt;A&gt;<\/td>/);
   cable.toLocationId = "missing";
   assert.match(context.renderVoltageDropRow([cable]), /<td>CP-1 → Location removed<\/td>/);
+});
+
+test("voltage formatting, numeric sorting, and report outputs use consistent units", () => {
+  const context = {
+    numberCollator: new Intl.Collator(undefined, { numeric: true }),
+    voltageDropRowData: (group) => group[0],
+    locationName: () => "Location",
+    voltageDropReportData: () => [{
+      cable: { length: 10, cableRating: "75" }, cableNumbers: "C1",
+      type: { specType: "1/C" }, material: "Copper", voltage: 13800, numericLoadAmps: 1,
+      loadAmps: "1 A", cableAmpacity: "20 A", cableAmpacityValue: 20,
+      overheadClass: "neutral", ampacityOverhead: 19, parallelSets: 1,
+      rating: "75°C", phase: "Single", voltageDrop: { percent: 1 }, voltageDropClass: "fill-pass",
+    }],
+    state: { settings: { powerFactor: 0.9, maxVoltageDropPercent: 3 } },
+    escapeHtml: String,
+    renderReportPrintHeader: () => "",
+    detail: () => "",
+  };
+  vm.createContext(context);
+  vm.runInContext([
+    sourceBetween("function shiftVoltage(", "\nfunction normalizeCableVoltages"),
+    sourceBetween("function formatNumber(", "\n/**\n * Sums all scheduled"),
+    sourceBetween("function sortVoltageDropRows(", "\n// --- Notifications"),
+    sourceBetween("function renderVoltageDropRow(", "\nfunction voltageDropRowData"),
+    sourceBetween("function voltageDropExportRows(", "\nfunction calculateCableVoltageDrop"),
+    sourceBetween("function renderVoltageDropPrint(", "\n/**"),
+  ].join("\n"), context);
+  for (const [value, expected] of [[13800, "13.8kV"], [480, "480V"], [120, "120V"], [null, "—"]]) {
+    assert.equal(context.formatVoltage(value), expected);
+  }
+  assert.equal(context.parseVoltage("13.8kV"), 13800);
+  assert.equal(context.parseVoltage("13.803kV"), 13803);
+  assert.equal(context.formatVoltage(13800.1), "13.8001kV");
+  assert.ok(Number.isNaN(context.parseVoltage("480 bananas")));
+  const groups = [13800, 480, 120].map((voltage) => [{ voltage }]);
+  assert.deepEqual(Array.from(context.sortVoltageDropRows(groups, "voltage"), (group) => group[0].voltage), [120, 480, 13800]);
+  assert.match(context.renderVoltageDropRow(context.voltageDropReportData()), /<td>13\.8kV<\/td>/);
+  assert.equal(context.voltageDropExportRows()[1][4], 13800);
+  assert.match(context.renderVoltageDropPrint(), /<td>13\.8kV<\/td>/);
 });
 
 test("voltage drop CSV, print, and master reports include cable length after spec type", () => {
@@ -235,6 +277,7 @@ test("voltage drop CSV, print, and master reports include cable length after spe
   };
   vm.createContext(context);
   vm.runInContext([
+    sourceBetween("function shiftVoltage(", "\nfunction normalizeCableVoltages"),
     sourceBetween("function formatNumber(", "\n/**\n * Sums all scheduled"),
     sourceBetween("function voltageDropExportRows(", "\nfunction calculateCableVoltageDrop"),
     sourceBetween("function renderVoltageDropPrint(", "\n/**"),

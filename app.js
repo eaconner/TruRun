@@ -116,6 +116,33 @@ const emptyState = () => ({
   conduits: [],
 });
 
+function shiftVoltage(value, places) {
+  const [mantissa, exponent = "0"] = String(value).toLowerCase().split("e");
+  return Number(`${mantissa}e${Number(exponent) + places}`);
+}
+
+function parseVoltage(value) {
+  if (value === null || value === undefined || (typeof value === "string" && !value.trim())) return null;
+  const match = String(value).trim().match(/^((?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(?:\s*(k?v))?$/i);
+  if (!match) return NaN;
+  const voltage = shiftVoltage(match[1], match[2]?.toLowerCase() === "kv" ? 3 : 0);
+  return Number.isFinite(voltage) && voltage > 0 ? voltage : NaN;
+}
+
+function formatVoltage(value, missing = "—") {
+  const voltage = parseVoltage(value);
+  if (voltage === null) return missing;
+  if (Number.isNaN(voltage)) return String(value);
+  return voltage >= 1000 ? `${shiftVoltage(voltage, -3)}kV` : `${voltage}V`;
+}
+
+function normalizeCableVoltages(cables) {
+  return cables.map((cable) => {
+    const voltage = parseVoltage(cable.voltage);
+    return Number.isNaN(voltage) ? cable : { ...cable, voltage };
+  });
+}
+
 function validateProjectDisplaySettings(settings) {
   if (settings.keepSidebarMinimized !== undefined && typeof settings.keepSidebarMinimized !== "boolean") {
     throw new Error("The project contains invalid display settings.");
@@ -187,7 +214,8 @@ function loadState() {
       parsed.settings?.conduitCableStyles === undefined ? [] : parsed.settings.conduitCableStyles,
     );
     if (parsed.settings) delete parsed.settings.showCableLengthCheck;
-    return normalizeCableTypeMaterials(normalizeCableTrayLocations({
+    const cables = Array.isArray(parsed.cables) ? normalizeCableVoltages(parsed.cables) : [];
+    const project = normalizeCableTypeMaterials(normalizeCableTrayLocations({
       ...emptyState(),
       ...parsed,
       settings: {
@@ -198,9 +226,18 @@ function loadState() {
           ? emptyState().settings.necEdition : parsed.settings.necEdition,
         scheduleStatus: parsed.settings?.scheduleStatus || "In Progress",
       },
-      cables: Array.isArray(parsed.cables) ? parsed.cables : [],
+      cables,
       conduits: Array.isArray(parsed.conduits) ? parsed.conduits : [],
     }));
+    if (Array.isArray(parsed.cables) && cables.some((cable, index) => cable.voltage !== parsed.cables[index].voltage)) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...parsed, cables }));
+      } catch (error) {
+        console.error("Could not save converted voltage values.", error);
+        showToast("Could not save converted voltage values in this browser.", true);
+      }
+    }
+    return project;
   } catch (error) {
     console.error("Could not read the saved project.", error);
     showToast("Saved project data could not be read. Start a new project or restore a backup.", true);
@@ -606,7 +643,7 @@ function sortVoltageDropRows(groups, column = "number", direction = "asc") {
         compareValue = numberCollator.compare(rowA.material, rowB.material);
         break;
       case "voltage":
-        compareValue = numberCollator.compare(rowA.voltage, rowB.voltage);
+        compareValue = (parseVoltage(rowA.voltage) || 0) - (parseVoltage(rowB.voltage) || 0);
         break;
       case "load":
         compareValue = (rowA.numericLoadAmps || 0) - (rowB.numericLoadAmps || 0);
@@ -1380,7 +1417,7 @@ function renderVoltageDropRow(cables) {
     <td>${renderScheduledLength(row.cable.length, "FT")}</td>
     <td>${escapeHtml(locationName(row.cable.fromLocationId))} → ${escapeHtml(locationName(row.cable.toLocationId))}</td>
     <td>${escapeHtml(row.material)}</td>
-    <td>${escapeHtml(row.voltage === "—" ? "—" : `${row.voltage}V`)}</td>
+    <td>${escapeHtml(formatVoltage(row.voltage))}</td>
     <td>${Number.isFinite(row.numericLoadAmps) ? escapeHtml(row.loadAmps) : `<span class="tag tbd">TBD</span>`}</td>
     <td>${escapeHtml(row.cableAmpacity)}</td>
     <td><span class="tag ${row.overheadClass}">${row.ampacityOverhead === null ? "—" : `${formatNumber(row.ampacityOverhead)} A`}</span></td>
@@ -1397,7 +1434,7 @@ function voltageDropRowData(cables) {
   const type = cableType(cable.cableTypeId);
   const cableMaterial = type && Object.hasOwn(type, "cableMaterial") ? type.cableMaterial : cable.cableMaterial;
   const material = CABLE_MATERIALS.includes(cableMaterial) ? cableMaterial : "—";
-  const voltage = cable.voltage || "—";
+  const voltage = cable.voltage ?? "—";
   const numericLoadAmps = cable.loadAmps === null || cable.loadAmps === undefined || cable.loadAmps === ""
     ? null
     : Number(cable.loadAmps);
@@ -2278,8 +2315,8 @@ function suggestedCablePurpose(voltage, phase, type) {
   }
   if (construction === "pair") return "";
   const parts = [];
-  const voltageText = String(voltage || "").trim();
-  if (voltageText) parts.push(`${voltageText}V`);
+  const numericVoltage = parseVoltage(voltage);
+  if (Number.isFinite(numericVoltage)) parts.push(`${numericVoltage}V`);
   if (phase === "Single") parts.push("1PH");
   if (phase === "Three") parts.push("3PH");
   if (Number.isSafeInteger(count) && count > 0) parts.push(`${count}W`);
@@ -2342,7 +2379,7 @@ function openCableForm(id, draft = {}, modalOptions = {}) {
     ${routeLocationField("fromLocationId", "From location", draft.fromLocationId || cable?.fromLocationId, true)}
     ${routeLocationField("toLocationId", "To location", draft.toLocationId || cable?.toLocationId, true)}
     <div class="form-grid cable-electrical-fields">
-      ${textField("voltage", "Voltage", voltage, "e.g. 480", { required: false, optional: true })}
+      ${textField("voltage", "Voltage", formatVoltage(voltage, ""), "e.g. 480V or 13.8kV", { required: false, optional: true })}
       ${textField("loadAmps", "Load (Amps)", loadAmps, "e.g. 12.5", { type: "number", min: "0", step: "0.01", required: false, optional: true })}
       ${selectField("phase", "Phase", CABLE_PHASES.map((value) => ({ value, label: value })), phase, { optional: true })}
       ${textField("parallelSets", "Parallel Sets", parallelSets, "1", { type: "number", min: "1", max: String(MAX_PARALLEL_SETS), step: "1" })}
@@ -2828,13 +2865,15 @@ function handleSubmit(event) {
     }
     const loadAmps = values.loadAmps === "" ? null : Number(values.loadAmps);
     if (loadAmps !== null && (!Number.isFinite(loadAmps) || loadAmps < 0)) return showToast("Load (Amps) must be zero or greater.", true);
+    const voltage = parseVoltage(values.voltage);
+    if (Number.isNaN(voltage)) return showToast("Enter a positive voltage in V or kV.", true);
     const sharedDetails = {
       length: values.length === "" ? null : Number(values.length),
       cableTypeId: values.cableTypeId,
       fromLocationId: values.fromLocationId,
       toLocationId: values.toLocationId,
       purpose: values.purpose.trim(),
-      voltage: values.voltage.trim(),
+      voltage,
       loadAmps,
       cableRating: values.cableRating,
       phase: values.phase,
@@ -3462,7 +3501,7 @@ function renderVoltageDropPrint() {
     "SPEC TYPE": ["SPEC", "TYPE"],
     "CABLE LENGTH": ["CABLE LENGTH", "(FT)"],
     "CABLE MATERIAL": ["CABLE", "MATERIAL"],
-    "VOLTAGE": ["VOLTAGE", "(V)"],
+    "VOLTAGE": ["VOLTAGE"],
     "LOAD (AMPS)": ["LOAD", "(AMPS)"],
     "CABLE AMPACITY": ["CABLE", "AMPACITY"],
     "AMPACITY OVERHEAD": ["AMPACITY", "OVERHEAD"],
@@ -3487,7 +3526,7 @@ function renderVoltageDropPrint() {
             <td>${escapeHtml(row.type?.specType || "—")}</td>
             <td>${renderScheduledLength(row.cable.length, "FT")}</td>
             <td>${escapeHtml(row.material)}</td>
-            <td>${escapeHtml(row.voltage === "—" ? "—" : `${row.voltage} V`)}</td>
+            <td>${escapeHtml(formatVoltage(row.voltage))}</td>
             <td>${escapeHtml(row.loadAmps)}</td>
             <td>${escapeHtml(row.cableAmpacity)}</td>
             <td><span class="tag ${row.overheadClass}">${row.ampacityOverhead === null ? "—" : `${formatNumber(row.ampacityOverhead)} A`}</span></td>
@@ -3866,7 +3905,7 @@ function validateBackupData(backup) {
 
   return normalizeCableTypeMaterials(normalizeCableTrayLocations({
     settings,
-    cables: backup.cables,
+    cables: normalizeCableVoltages(backup.cables),
     conduits: backup.conduits,
   }));
 }
@@ -4242,6 +4281,13 @@ document.addEventListener("input", (event) => {
     event.target.closest(".content-card").querySelectorAll("tbody tr").forEach((row) => {
       row.hidden = !row.dataset.searchable.includes(query);
     });
+  }
+});
+
+document.addEventListener("focusout", (event) => {
+  const form = event.target.closest(".modal-form");
+  if (form && (form.dataset.form === "new-cable" || form.dataset.form.startsWith("edit-cable:")) && event.target.name === "voltage") {
+    event.target.value = formatVoltage(event.target.value, "");
   }
 });
 

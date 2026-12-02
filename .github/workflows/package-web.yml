@@ -1,0 +1,43 @@
+name: Package Local Web App
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Package web app and generate checksum
+        id: package
+        shell: bash
+        run: |
+          asset="trurun-${GITHUB_REF_NAME#v}-web.zip"
+          checksum="${asset%.zip}.sha256"
+          zip -r "$asset" data examples icons app.js index.html LICENSE README.md styles.css
+          sha256sum "$asset" > "$checksum"
+          echo "asset=$asset" >> "$GITHUB_OUTPUT"
+          echo "checksum=$checksum" >> "$GITHUB_OUTPUT"
+
+      - name: Upload web artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: TruRun-web
+          path: |
+            ${{ steps.package.outputs.asset }}
+            ${{ steps.package.outputs.checksum }}
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload web assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ steps.package.outputs.asset }}
+          CHECKSUM: ${{ steps.package.outputs.checksum }}
+        run: gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "$ASSET" "$CHECKSUM"

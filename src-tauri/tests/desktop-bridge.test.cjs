@@ -27,6 +27,8 @@ test("local desktop builds use the latest application version", () => {
   }).trim();
   const config = JSON.parse(fs.readFileSync(path.join(__dirname, "../tauri.conf.json"), "utf8"));
   assert.equal(config.version, version);
+  const manifest = fs.readFileSync(path.join(__dirname, "../Cargo.toml"), "utf8");
+  assert.match(manifest, new RegExp(`^version = "${version.replaceAll(".", "\\.")}"$`, "m"));
 });
 
 test("version history loads before the app and is included in the desktop frontend", () => {

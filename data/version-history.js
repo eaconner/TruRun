@@ -38,7 +38,10 @@ const VERSION_HISTORY = [
   {
     version: "26.12.2",
     changes: [
-      ""
+      "Added an ID character-set validator that rejects imported project files containing unsafe record identifiers.",
+      "Escaped all record IDs rendered in cable, conduit, cable type, and equipment lists to prevent injection via crafted project files.",
+      "Added a strict Content-Security-Policy header blocking external scripts, styles, and network requests.",
+      "Updated the in-code security documentation to accurately describe input validation and escaping behavior.",
     ],
   },
 ];

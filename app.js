@@ -3,9 +3,9 @@
  * A lightweight browser application for creating electrical cable and conduit schedules,
  * voltage drop calculations, conduit fill analysis, and bill of materials management.
  *
- * Security Note: This application uses innerHTML for rendering internally-generated HTML templates.
- * All content is generated from application state and user input without external data sources.
- * No user input is directly interpolated into HTML without sanitization where needed.
+ * Security: This application uses innerHTML for rendering internally-generated HTML templates.
+ * All user input and external data (from imported project files) is escaped via escapeHtml()
+ * before interpolation into HTML. IDs are validated at import time to enforce safe characters.
  */
 
 // Storage and configuration constants
@@ -1333,7 +1333,7 @@ function renderCableRow(cables) {
     <td>${escapeHtml(type?.manufacturer || "—")}<span class="secondary-cell">${escapeHtml(type?.specNumber || "Type unavailable")}</span></td>
     <td>${escapeHtml(type?.specType || "—")}</td><td>${renderScheduledLength(cable.length, "FT")}${lengthChecks}</td>
     <td>${escapeHtml(cableLocationName(cable.fromLocationId))}</td><td>${escapeHtml(cableLocationName(cable.toLocationId))}</td>
-    <td>${escapeHtml(cable.purpose || "—")}</td><td>${conduitStatus}</td><td><div class="table-actions"><button class="icon-button" data-action="edit-cable" data-id="${cable.id}" aria-label="${escapeHtml(actionLabels.edit)}"><span class="mdi mdi-pencil-outline" aria-hidden="true"></span></button><button class="icon-button" data-action="duplicate-cable" data-id="${cable.id}" aria-label="${escapeHtml(actionLabels.duplicate)}"><span class="mdi mdi-content-copy" aria-hidden="true"></span></button><button class="icon-button delete" data-action="delete-cable" data-id="${cable.id}" aria-label="${escapeHtml(actionLabels.delete)}"><span class="mdi mdi-delete-outline" aria-hidden="true"></span></button></div></td>
+    <td>${escapeHtml(cable.purpose || "—")}</td><td>${conduitStatus}</td><td><div class="table-actions"><button class="icon-button" data-action="edit-cable" data-id="${escapeHtml(cable.id)}" aria-label="${escapeHtml(actionLabels.edit)}"><span class="mdi mdi-pencil-outline" aria-hidden="true"></span></button><button class="icon-button" data-action="duplicate-cable" data-id="${escapeHtml(cable.id)}" aria-label="${escapeHtml(actionLabels.duplicate)}"><span class="mdi mdi-content-copy" aria-hidden="true"></span></button><button class="icon-button delete" data-action="delete-cable" data-id="${escapeHtml(cable.id)}" aria-label="${escapeHtml(actionLabels.delete)}"><span class="mdi mdi-delete-outline" aria-hidden="true"></span></button></div></td>
   </tr>`;
 }
 
@@ -1425,7 +1425,7 @@ function renderVoltageDropRow(cables) {
     <td>${escapeHtml(row.rating)}</td>
     <td>${escapeHtml(row.phase)}</td>
     <td><span class="tag ${row.voltageDrop.percent === null ? "tbd" : row.voltageDropClass}"${row.voltageDropTitle ? ` title="${escapeHtml(row.voltageDropTitle)}"` : ""}>${row.voltageDrop.percent === null ? "NEEDS DATA" : `${row.voltageDrop.percent.toFixed(2)}%`}</span></td>
-    <td><div class="table-actions"><button class="icon-button" data-action="edit-cable" data-id="${row.cable.id}" aria-label="Edit ${escapeHtml(row.cableNumbers)}"><span class="mdi mdi-pencil-outline" aria-hidden="true"></span></button></div></td>
+    <td><div class="table-actions"><button class="icon-button" data-action="edit-cable" data-id="${escapeHtml(row.cable.id)}" aria-label="Edit ${escapeHtml(row.cableNumbers)}"><span class="mdi mdi-pencil-outline" aria-hidden="true"></span></button></div></td>
   </tr>`;
 }
 
@@ -1644,7 +1644,7 @@ function renderConduits() {
         return `<tr data-searchable="${escapeHtml([conduit.number, conduit.size, racewayTypeLabel(conduit.racewayType), locationName(conduit.fromLocationId), locationName(conduit.toLocationId), ...conduit.cableIds.map((id) => state.cables.find((cable) => cable.id === id)?.number)].join(" ").toLowerCase())}">
         <td class="primary-cell">${escapeHtml(conduit.number)}</td><td><span class="tag ${sizeClass}" title="${escapeHtml(sizeTitle)}">${conduit.size ? escapeHtml(conduit.size) : "TBD"}</span><span class="secondary-cell">${escapeHtml(racewayTypeLabel(conduit.racewayType) || "Raceway type not set")}</span></td><td><span class="tag fill-status ${analysis.status === "pass" ? "fill-pass" : analysis.status === "fail" ? "fill-fail" : "neutral"}">${escapeHtml(analysis.label)}</span><span class="secondary-cell fill-details" title="${escapeHtml(fillDetails)}">${escapeHtml(fillDetails)}</span></td><td>${renderScheduledLength(conduit.length)}</td><td>${escapeHtml(locationName(conduit.fromLocationId))}</td><td>${escapeHtml(locationName(conduit.toLocationId))}</td>
         <td>${conduit.cableIds.length ? `<span class="tag blue">${conduit.cableIds.length} ${conduit.cableIds.length === 1 ? "cable" : "cables"}</span><span class="secondary-cell">${escapeHtml(conduit.cableIds.map((id) => state.cables.find((cable) => cable.id === id)?.number || "Removed").join(", "))}</span>` : `<span class="tag neutral">Unassigned</span>`}</td>
-        <td><div class="table-actions"><button class="icon-button" data-action="edit-conduit" data-id="${conduit.id}" aria-label="Edit ${escapeHtml(conduit.number)}"><span class="mdi mdi-pencil-outline" aria-hidden="true"></span></button><button class="icon-button" data-action="duplicate-conduit" data-id="${conduit.id}" aria-label="Duplicate ${escapeHtml(conduit.number)}"><span class="mdi mdi-content-copy" aria-hidden="true"></span></button><button class="icon-button delete" data-action="delete-conduit" data-id="${conduit.id}" aria-label="Delete ${escapeHtml(conduit.number)}"><span class="mdi mdi-delete-outline" aria-hidden="true"></span></button></div></td>
+        <td><div class="table-actions"><button class="icon-button" data-action="edit-conduit" data-id="${escapeHtml(conduit.id)}" aria-label="Edit ${escapeHtml(conduit.number)}"><span class="mdi mdi-pencil-outline" aria-hidden="true"></span></button><button class="icon-button" data-action="duplicate-conduit" data-id="${escapeHtml(conduit.id)}" aria-label="Duplicate ${escapeHtml(conduit.number)}"><span class="mdi mdi-content-copy" aria-hidden="true"></span></button><button class="icon-button delete" data-action="delete-conduit" data-id="${escapeHtml(conduit.id)}" aria-label="Delete ${escapeHtml(conduit.number)}"><span class="mdi mdi-delete-outline" aria-hidden="true"></span></button></div></td>
       </tr>`;
       }).join("")}</tbody></table></div>${renderPaginationControls("conduits", totalRows)}` : `<div class="empty-state"><div class="empty-icon"><span class="mdi mdi-pipe" aria-hidden="true"></span></div><h3>No conduits yet</h3><p>Create a conduit route, then assign any cables in your cable schedule.</p><button class="button button-primary" data-action="new-conduit"><span class="mdi mdi-plus" aria-hidden="true"></span>Add your first conduit</button></div>`}
     </section>
@@ -1820,12 +1820,12 @@ function renderSettings() {
       </section>
       <section class="content-card settings-section">
         <div class="card-heading section-title-row"><div><h2>Cable Types <span class="tag neutral">${settings.cableTypes.length}</span></h2><p>Reusable manufacturer and specification details for cable entries</p></div><button class="button button-secondary" data-action="new-cable-type"><span class="mdi mdi-plus" aria-hidden="true"></span>Add Cable Type</button></div>
-        <div class="settings-list">${settings.cableTypes.length ? paginatedCableTypes.map((type) => `<div class="settings-list-row"><div class="settings-item-main"><strong>${escapeHtml(type.manufacturer)} <span style="color:#a1a9b4;font-weight:400">·</span> ${escapeHtml(type.specNumber)}</strong><small>${escapeHtml(type.specType)} · ${formatNumber(type.diameter)} in OD · ${formatNumber(type.netWeight)} lbs/1000' · Material: ${escapeHtml(type.cableMaterial || "not set")} · Fill: ${escapeHtml(cableFillTypeLabel(type.fillClassification) || "not set")}${safeHttpUrl(type.url) ? ` · <a href="${escapeHtml(safeHttpUrl(type.url))}" target="_blank" rel="noopener noreferrer" style="color:#4268e8">Details <span class="mdi mdi-open-in-new external-link-icon" aria-hidden="true"></span></a>` : ""}</small></div><div class="table-actions"><button class="icon-button" data-action="edit-cable-type" data-id="${type.id}" aria-label="Edit ${escapeHtml(type.specNumber)}"><span class="mdi mdi-pencil-outline" aria-hidden="true"></span></button><button class="icon-button delete" data-action="delete-cable-type" data-id="${type.id}" aria-label="Delete ${escapeHtml(type.specNumber)}"><span class="mdi mdi-delete-outline" aria-hidden="true"></span></button></div></div>`).join("") : `<div class="settings-empty">No cable types yet. Add a specification to use it in the cable schedule.</div>`}</div>
+        <div class="settings-list">${settings.cableTypes.length ? paginatedCableTypes.map((type) => `<div class="settings-list-row"><div class="settings-item-main"><strong>${escapeHtml(type.manufacturer)} <span style="color:#a1a9b4;font-weight:400">·</span> ${escapeHtml(type.specNumber)}</strong><small>${escapeHtml(type.specType)} · ${formatNumber(type.diameter)} in OD · ${formatNumber(type.netWeight)} lbs/1000' · Material: ${escapeHtml(type.cableMaterial || "not set")} · Fill: ${escapeHtml(cableFillTypeLabel(type.fillClassification) || "not set")}${safeHttpUrl(type.url) ? ` · <a href="${escapeHtml(safeHttpUrl(type.url))}" target="_blank" rel="noopener noreferrer" style="color:#4268e8">Details <span class="mdi mdi-open-in-new external-link-icon" aria-hidden="true"></span></a>` : ""}</small></div><div class="table-actions"><button class="icon-button" data-action="edit-cable-type" data-id="${escapeHtml(type.id)}" aria-label="Edit ${escapeHtml(type.specNumber)}"><span class="mdi mdi-pencil-outline" aria-hidden="true"></span></button><button class="icon-button delete" data-action="delete-cable-type" data-id="${escapeHtml(type.id)}" aria-label="Delete ${escapeHtml(type.specNumber)}"><span class="mdi mdi-delete-outline" aria-hidden="true"></span></button></div></div>`).join("") : `<div class="settings-empty">No cable types yet. Add a specification to use it in the cable schedule.</div>`}</div>
         ${settings.cableTypes.length ? renderPaginationControls("cableTypes", settings.cableTypes.length) : ""}
       </section>
       <section class="content-card settings-section">
         <div class="card-heading section-title-row"><div><h2>Equipment <span class="tag neutral">${equipmentLocations.length}</span></h2><p>Equipment appears in the From and To dropdowns on schedules</p></div><button class="button button-secondary" data-action="new-location"><span class="mdi mdi-plus" aria-hidden="true"></span>Add Equipment</button></div>
-        <div class="settings-list">${equipmentLocations.length ? paginatedEquipmentLocations.map((location) => `<div class="settings-list-row"><div class="settings-item-main"><strong>${escapeHtml(locationDisplayName(location))}</strong></div><div class="table-actions"><button class="icon-button" data-action="edit-location" data-id="${location.id}" aria-label="Edit ${escapeHtml(location.name)}"><span class="mdi mdi-pencil-outline" aria-hidden="true"></span></button><button class="icon-button delete" data-action="delete-location" data-id="${location.id}" aria-label="Delete ${escapeHtml(location.name)}"><span class="mdi mdi-delete-outline" aria-hidden="true"></span></button></div></div>`).join("") : `<div class="settings-empty">No equipment yet. Add equipment to use it on schedules.</div>`}</div>
+        <div class="settings-list">${equipmentLocations.length ? paginatedEquipmentLocations.map((location) => `<div class="settings-list-row"><div class="settings-item-main"><strong>${escapeHtml(locationDisplayName(location))}</strong></div><div class="table-actions"><button class="icon-button" data-action="edit-location" data-id="${escapeHtml(location.id)}" aria-label="Edit ${escapeHtml(location.name)}"><span class="mdi mdi-pencil-outline" aria-hidden="true"></span></button><button class="icon-button delete" data-action="delete-location" data-id="${escapeHtml(location.id)}" aria-label="Delete ${escapeHtml(location.name)}"><span class="mdi mdi-delete-outline" aria-hidden="true"></span></button></div></div>`).join("") : `<div class="settings-empty">No equipment yet. Add equipment to use it on schedules.</div>`}</div>
         ${equipmentLocations.length ? renderPaginationControls("equipment", equipmentLocations.length) : ""}
       </section>
       <section class="content-card settings-section">
@@ -3836,6 +3836,7 @@ function projectFileBaseName(reportType = "") {
 function validateBackupData(backup) {
   const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
   const isText = (value) => typeof value === "string" && value.trim().length > 0;
+  const isId = (value) => typeof value === "string" && /^[A-Za-z0-9_-]+$/.test(value);
   const validateItems = (items, label, isValid) => {
     if (!Array.isArray(items) || !items.every(isValid)) {
       throw new Error(`The backup contains invalid ${label}.`);
@@ -3870,7 +3871,7 @@ function validateBackupData(backup) {
     throw new Error("The backup contains an unsupported NEC edition.");
   }
   validateItems(settings.cableTypes, "cable types", (item) =>
-    isRecord(item) && isText(item.id) &&
+    isRecord(item) && isId(item.id) &&
     (item.cableMaterial === undefined || item.cableMaterial === "" || CABLE_MATERIALS.includes(item.cableMaterial)) &&
     (item.fillClassification === undefined || item.fillClassification === "" ||
       CABLE_FILL_TYPES.some((fillType) => fillType.value === item.fillClassification)) &&
@@ -3884,17 +3885,17 @@ function validateBackupData(backup) {
     (item.customSpecType === undefined || typeof item.customSpecType === "boolean") &&
     (item.url === undefined || item.url === null ||
       (typeof item.url === "string" && (!item.url.trim() || Boolean(safeHttpUrl(item.url))))));
-  validateItems(settings.locations, "locations", (item) => isRecord(item) && isText(item.id) && isText(item.name));
-  validateItems(settings.tees, "tees", (item) => isRecord(item) && isText(item.id) && isText(item.name));
+  validateItems(settings.locations, "locations", (item) => isRecord(item) && isId(item.id) && isText(item.name));
+  validateItems(settings.tees, "tees", (item) => isRecord(item) && isId(item.id) && isText(item.name));
   const teeIds = settings.tees.map((tee) => tee.id);
   const teeNames = settings.tees.map((tee) => normalizedLocationName(tee.name));
   if (new Set(teeIds).size !== teeIds.length || new Set(teeNames).size !== teeNames.length ||
       teeIds.some((id) => id === CABLE_TRAY_LOCATION_ID || settings.locations.some((location) => location.id === id))) {
     throw new Error("The backup contains duplicate or conflicting tees.");
   }
-  validateItems(backup.cables, "cables", (item) => isRecord(item) && isText(item.id) && isText(item.number));
+  validateItems(backup.cables, "cables", (item) => isRecord(item) && isId(item.id) && isText(item.number));
   validateItems(backup.conduits, "conduits", (item) =>
-    isRecord(item) && isText(item.id) && isText(item.number) &&
+    isRecord(item) && isId(item.id) && isText(item.number) &&
     Array.isArray(item.cableIds) && item.cableIds.every((id) => typeof id === "string") &&
     (item.racewayType === undefined || item.racewayType === "" || RACEWAY_TYPES.some((type) => type.value === item.racewayType)) &&
     (item.racewayArea === undefined || item.racewayArea === null ||

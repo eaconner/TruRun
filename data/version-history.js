@@ -1,6 +1,6 @@
 const VERSION_HISTORY = [
   {
-    version: "2026.11.00 (through Nov 2026)",
+    version: "26.11 (through Nov 2026)",
     changes: [
       "Project launch as a basic cable and conduit schedule tool.",
       "Added conduit duplication with cable assignments preservation.",
@@ -27,12 +27,18 @@ const VERSION_HISTORY = [
     ],
   },
   {
-    version: "2026.12.01",
+    version: "26.12.1",
     changes: [
       "Implemented voltage parsing and formatting functions for flexible user input.",
       "Updated all cable length displays to use consistent 'FT' (feet) formatting instead of lowercase 'ft'.",
       "Changed voltage fields to use numeric values instead of string inputs for improved validation and user experience.",
       "Enhanced voltage drop calculations with better error handling and numeric precision.",
+    ],
+  },
+  {
+    version: "26.12.2",
+    changes: [
+      ""
     ],
   },
 ];

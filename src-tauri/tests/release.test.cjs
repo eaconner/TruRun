@@ -50,7 +50,7 @@ if (args[0] === "repo" && args[1] === "view") {
 `, { mode: 0o755 });
   return {
     root,
-    run(env = {}, tag = "v2026.11.22") {
+    run(env = {}, tag = "v26.11.22") {
       return spawnSync(process.execPath, [releaseScript, tag], {
         cwd: root,
         encoding: "utf8",
@@ -67,7 +67,7 @@ test("publishes the latest version history changes and a previous-release change
   const args = JSON.parse(fs.readFileSync(path.join(f.root, "args.json"), "utf8"));
   assert.equal(args[args.indexOf("--target") + 1], "1234567890abcdef");
   assert.equal(args[args.indexOf("--title") + 1], "v26.11.22");
-  assert.equal(args[args.indexOf("--notes") + 1], "- First change.\n- Second change.\n\n**Full Changelog**: https://github.com/eaconner/TruRun/compare/v2026.11.21...v2026.11.22");
+  assert.equal(args[args.indexOf("--notes") + 1], "- First change.\n- Second change.\n\n**Full Changelog**: https://github.com/eaconner/TruRun/compare/v26.11.21...v26.11.22");
 });
 
 test("desktop version command still accepts a history path and normalizes its version", (t) => {

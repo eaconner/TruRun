@@ -10,8 +10,8 @@ function latestVersion(sourcePath = "data/version-history.js") {
 
   const versions = vm.runInNewContext(`${history[0]}\nVERSION_HISTORY`, {}, { timeout: 1000 });
   const latest = versions.at(-1);
-  if (typeof latest?.version !== "string" || !/^\d{4}\.\d{2}\.\d{2}(?:\.\d+)?$/.test(latest.version)) {
-    throw new Error("Latest VERSION_HISTORY entry must use the YYYY.MM.NN[.N] format");
+  if (typeof latest?.version !== "string" || !/^\d+(?:\.\d+){2,3}$/.test(latest.version)) {
+    throw new Error("Latest VERSION_HISTORY entry must use the YY.MM.NN[.N] format");
   }
   return latest;
 }

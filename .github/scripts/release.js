@@ -12,8 +12,8 @@ function run(command, args, options = {}) {
 
 function main() {
   const [tag, ...extra] = process.argv.slice(2);
-  if (!tag || extra.length || !/^v\d{4}\.\d{2}\.\d{2}(?:\.\d+)?$/.test(tag)) {
-    throw new Error("Usage: node .github/scripts/release.js vYYYY.MM.NN[.N]");
+  if (!tag || extra.length || !/^v\d+(?:\.\d+){2,3}$/.test(tag)) {
+    throw new Error("Usage: node .github/scripts/release.js vYY.MM.NN[.N]");
   }
 
   const root = run("git", ["rev-parse", "--show-toplevel"]);

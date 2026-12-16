@@ -1,6 +1,6 @@
 const VERSION_HISTORY = [
   {
-    version: "26.11 (through Nov 2026)",
+    version: "26.11.0",
     changes: [
       "Project launch as a basic cable and conduit schedule tool.",
       "Added conduit duplication with cable assignments preservation.",

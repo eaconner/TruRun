@@ -1,0 +1,59 @@
+name: Bug report
+description: Something in TruRun does the wrong thing
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this! Before filing a bug, please try to reproduce it in the latest version of TruRun and say which build you used.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you clicked or typed, in order.
+      placeholder: |
+        1. Open the Cable Schedule page
+        2. Add a new cable entry with 500 KCMIL copper conductors
+        3. Assign it to a conduit route and check the voltage drop calculation
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Project file that shows the problem
+      description: |
+        If the project can be public, drag a `.ccs` or `.json` backup file here.
+        If it can't, trim the project to the failing page or report and attach that trimmed file.
+        Never attach a private project.
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where did this happen?
+      description: Select the platform you were using when the bug occurred.
+      options:
+        - Web browser
+        - macOS desktop app
+        - Windows desktop app
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: TruRun version and OS
+      description: The version is shown in the sidebar footer.
+      placeholder: 26.12.2, macOS 14
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or recording
+      description: |
+        For anything you can see in the app, a screenshot or short recording of a small example helps the most. Please leave out private project details and personal information.
